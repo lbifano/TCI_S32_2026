@@ -7,6 +7,7 @@ Las notificaciones se envían después del commit.
 """
 
 import uuid
+from collections import Counter
 from pathlib import Path
 
 from sqlmodel import Session
@@ -392,9 +393,29 @@ class Servicios:
     # --- pedidos de compra ------------------------------------------------------
 
     def crear_pedido(self, datos: PedidoCrear, usuario: Usuario) -> PedidoCompra:
-        """RN-03 / RN-04: el pedido se notifica a encargados y gerencia con su urgencia."""
+        """RN-03 / RN-04: el pedido se notifica a encargados y gerencia con su urgencia.
+
+        LB-03: solo atiende requerimientos que cubre (repuesto y cantidad, sumados por repuesto)
+        y solo si lo crea un encargado. Todo se valida antes de escribir: un rechazo no deja nada.
+        """
         repuestos = [self._repuesto(linea.repuesto_id) for linea in datos.lineas]
+        if datos.requerimiento_ids and usuario.rol != Rol.encargado:
+            raise SinPermiso("Solo un encargado puede atender requerimientos de la lista de compras")
+        if len(set(datos.requerimiento_ids)) != len(datos.requerimiento_ids):
+            raise OperacionInvalida("Hay requerimientos repetidos en el pedido")
         requerimientos = [self._requerimiento_pendiente(i) for i in datos.requerimiento_ids]
+        pedido_por_repuesto = Counter()
+        for linea in datos.lineas:
+            pedido_por_repuesto[linea.repuesto_id] += linea.cantidad
+        requerido_por_repuesto = Counter()
+        for requerimiento in requerimientos:
+            requerido_por_repuesto[requerimiento.repuesto_id] += requerimiento.cantidad
+        for repuesto_id, requerido in requerido_por_repuesto.items():
+            if pedido_por_repuesto[repuesto_id] < requerido:
+                raise OperacionInvalida(
+                    f"El pedido no cubre los requerimientos de {self._repuesto(repuesto_id).codigo}: "
+                    f"se piden {pedido_por_repuesto[repuesto_id]} y se requieren {requerido}"
+                )
         pedido = PedidoCompra(urgencia=datos.urgencia, observaciones=datos.observaciones,
                               creado_por_id=usuario.id)
         self.s.add(pedido)
