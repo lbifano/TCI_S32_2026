@@ -16,10 +16,25 @@ from app.seed import crear_usuarios  # noqa: E402
 from app.seguridad import crear_token  # noqa: E402
 
 
+# Con TEST_DATABASE_URL los tests corren contra PostgreSQL (CI y pruebas de concurrencia);
+# sin ella, contra SQLite en memoria. Ojo: la base indicada se vacía en cada test.
+TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL")
+
+
 @pytest.fixture
-def session():
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+def engine():
+    if TEST_DATABASE_URL:
+        engine = create_engine(TEST_DATABASE_URL)
+        SQLModel.metadata.drop_all(engine)
+    else:
+        engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     SQLModel.metadata.create_all(engine)
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def session(engine):
     with Session(engine) as session:
         crear_usuarios(session)
         yield session
