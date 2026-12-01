@@ -288,6 +288,9 @@ function OrderRow({
 
       {receiving && (
         <form onSubmit={receive} className="mt-3 space-y-2 rounded-xl border border-line bg-cloud/45 p-3">
+          <p className="text-xs text-slate">
+            La recepción es total: se cargan todas las líneas con la cantidad pedida. Si llegó de menos, no la registres y cargá lo faltante como requerimiento de compra.
+          </p>
           {order.lineas.map((line) => (
             <label key={line.id} className="flex items-center justify-between gap-3 text-xs text-navy">
               <span>{line.cantidad} × {partName(line.repuesto_id)}</span>

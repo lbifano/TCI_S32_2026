@@ -420,16 +420,16 @@ class Servicios:
                               creado_por_id=usuario.id)
         self.s.add(pedido)
         self.s.flush()
-        for linea in datos.lineas:
-            self.s.add(LineaPedido(pedido_id=pedido.id, **linea.model_dump()))
+        # LB-02: una línea por repuesto, para que la recepción se compare línea a línea.
+        for repuesto_id, cantidad in pedido_por_repuesto.items():
+            self.s.add(LineaPedido(pedido_id=pedido.id, repuesto_id=repuesto_id, cantidad=cantidad))
         for requerimiento in requerimientos:
             requerimiento.estado = EstadoRequerimiento.atendido
             requerimiento.pedido_id = pedido.id
         self.s.commit()
         self.s.refresh(pedido)
-        detalle = "\n".join(
-            f"- {linea.cantidad} × {r.codigo} {r.nombre}" for linea, r in zip(datos.lineas, repuestos)
-        )
+        nombres = {r.id: f"{r.codigo} {r.nombre}" for r in repuestos}
+        detalle = "\n".join(f"- {cantidad} × {nombres[rid]}" for rid, cantidad in pedido_por_repuesto.items())
         self._notificar(
             (Rol.encargado, Rol.gerencia),
             f"[{pedido.urgencia.value.upper()}] Pedido de compra #{pedido.id}",
@@ -465,16 +465,35 @@ class Servicios:
         """RN-08: al recibir la compra se carga stock físico y ubicación.
 
         La carga la hace un encargado o, si fue delegada, el usuario delegado.
+        LB-02: la recepción es total y exacta (todas las líneas, cada repuesto una vez y con la
+        cantidad pedida). Se valida todo antes de escribir: un rechazo no deja stock ni movimientos.
         """
         pedido = self._pedido(pedido_id)
         if pedido.estado != EstadoPedido.pendiente:
             raise OperacionInvalida(f"El pedido {pedido_id} ya fue recibido")
         if usuario.rol != Rol.encargado and usuario.id != pedido.delegado_a_id:
             raise SinPermiso("La recepción la carga un encargado o el usuario en quien se delegó")
-        pedidos_ids = {linea.repuesto_id for linea in self.pedidos.lineas(pedido.id)}
+        pedido_por_repuesto = Counter()
+        for linea in self.pedidos.lineas(pedido.id):
+            pedido_por_repuesto[linea.repuesto_id] += linea.cantidad
+        recibido_por_repuesto = Counter()
         for linea in datos.lineas:
-            if linea.repuesto_id not in pedidos_ids:
+            if linea.repuesto_id in recibido_por_repuesto:
+                raise OperacionInvalida(f"El repuesto {linea.repuesto_id} está repetido en la recepción")
+            if linea.repuesto_id not in pedido_por_repuesto:
                 raise OperacionInvalida(f"El repuesto {linea.repuesto_id} no figura en el pedido {pedido_id}")
+            recibido_por_repuesto[linea.repuesto_id] = linea.cantidad
+        if recibido_por_repuesto != pedido_por_repuesto:
+            diferencias = ", ".join(
+                f"{self._repuesto(rid).codigo}: pedido {pedido_por_repuesto[rid]}, recibido {recibido_por_repuesto[rid]}"
+                for rid in sorted(pedido_por_repuesto)
+                if recibido_por_repuesto[rid] != pedido_por_repuesto[rid]
+            )
+            raise OperacionInvalida(
+                f"La recepción debe ser total y exacta. Diferencias: {diferencias}. "
+                "Si llegó de menos, cargá lo faltante como requerimiento de compra."
+            )
+        for linea in datos.lineas:
             repuesto = self._repuesto(linea.repuesto_id, bloquear=True)
             self._ingresar(repuesto, linea.cantidad, linea.ubicacion_codigo, linea.ubicacion_descripcion,
                            usuario, f"pedido:{pedido.id}")
