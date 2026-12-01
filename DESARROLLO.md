@@ -3,8 +3,11 @@
 ## Levantar todo
 
 ```bash
+cp .env.example .env   # completar JWT_SECRET y SEED_PASSWORD
 docker compose up -d --build
 ```
+
+Sin `JWT_SECRET` (o con uno corto o de ejemplo) el backend no arranca.
 
 | Servicio | URL | Qué es |
 |---|---|---|
@@ -13,11 +16,11 @@ docker compose up -d --build
 | Mailhog | http://localhost:8025 | Bandeja donde llegan los correos (RN-09). |
 | PostgreSQL | interno (`db:5432`) | Base `planta`, usuario `planta`. |
 
-Al arrancar, el backend aplica las migraciones de Alembic y, si la base está vacía, carga datos de demostración.
+Al arrancar, el backend aplica las migraciones de Alembic y, si la base está vacía y `SEED_DEMO=true`, carga datos de demostración.
 
 ### Usuarios de demostración
 
-Contraseña de todos: `planta123` (se cambia con `SEED_PASSWORD` antes de la primera carga).
+Contraseña de todos: la que definas en `SEED_PASSWORD` dentro de `.env` antes de la primera carga. No hay contraseña por defecto.
 
 | Usuario | Rol |
 |---|---|
@@ -30,14 +33,14 @@ Contraseña de todos: `planta123` (se cambia con `SEED_PASSWORD` antes de la pri
 
 `POST /auth/login` (form `username` + `password`) devuelve un JWT que dura un turno (8 h).
 Todas las demás rutas, salvo `/health`, piden `Authorization: Bearer <token>`.
-En producción definí `JWT_SECRET` en el entorno.
+`JWT_SECRET` es obligatorio en todos los ambientes (ver `.env.example`).
 
 ## Contrato OpenAPI y mock (Prism)
 
 El contrato vive en `contrato/openapi.json` y se genera desde el código:
 
 ```bash
-cd backend && uv run python -m scripts.exportar_openapi
+cd backend && JWT_SECRET=$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))') uv run python -m scripts.exportar_openapi
 ```
 
 Un test (`tests/test_contrato.py`) falla si el contrato quedó desactualizado.
@@ -53,8 +56,12 @@ API_URL=http://prism:4010 docker compose up -d frontend
 
 ```bash
 cd backend && uv run pytest                        # backend (pytest + TestClient, SQLite en memoria)
+# backend contra PostgreSQL (como en CI). La base indicada se vacía en cada test:
+cd backend && TEST_DATABASE_URL=postgresql+psycopg://planta:planta@localhost:5432/planta_test uv run pytest
 docker compose exec frontend pnpm test             # frontend (Vitest + Testing Library)
 ```
+
+GitHub Actions (`.github/workflows/ci.yml`) corre en cada push a `main` y en cada PR: migraciones y seed sobre una base vacía, tests del backend contra PostgreSQL y tests + build del frontend.
 
 El frontend usa **pnpm** (`pnpm install`, `pnpm dev`, `pnpm build`). La versión está fijada en `packageManager` (`package.json`), y `pnpm-workspace.yaml` aprueba los scripts de instalación de `esbuild`.
 

@@ -2,6 +2,8 @@ import os
 
 # Hash rápido en tests: las contraseñas de prueba no necesitan 600k iteraciones.
 os.environ.setdefault("PBKDF2_ITERACIONES", "1000")
+# Secreto aleatorio por corrida: los tests no dependen de ningún valor versionado.
+os.environ.setdefault("JWT_SECRET", "test-" + os.urandom(24).hex())
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -19,6 +21,8 @@ from app.seguridad import crear_token  # noqa: E402
 # Con TEST_DATABASE_URL los tests corren contra PostgreSQL (CI y pruebas de concurrencia);
 # sin ella, contra SQLite en memoria. Ojo: la base indicada se vacía en cada test.
 TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL")
+# Contraseña de los usuarios de los tests (solo existe en la base efímera de cada test).
+PASSWORD_TESTS = "planta123"
 
 
 @pytest.fixture
@@ -36,7 +40,7 @@ def engine():
 @pytest.fixture
 def session(engine):
     with Session(engine) as session:
-        crear_usuarios(session)
+        crear_usuarios(session, PASSWORD_TESTS)
         yield session
 
 

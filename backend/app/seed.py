@@ -5,7 +5,7 @@ Uso: python -m app.seed
 
 from sqlmodel import Session, select
 
-from app.config import SEED_PASSWORD
+from app.config import SEED_DEMO, SEED_PASSWORD, validar_seed_password
 from app.models import (
     Maquina,
     MovimientoStock,
@@ -53,7 +53,7 @@ REPUESTOS = [
 RESERVAS = {"RP-2048": 2, "IN-4421": 1, "IN-3022": 4}
 
 
-def crear_usuarios(session: Session, password: str = SEED_PASSWORD) -> None:
+def crear_usuarios(session: Session, password: str) -> None:
     password_hash = hashear_password(password)
     for usuario, nombre, email, rol in USUARIOS:
         session.add(Usuario(usuario=usuario, nombre=nombre, email=email, rol=rol, password_hash=password_hash))
@@ -97,16 +97,26 @@ def cargar_demo(session: Session) -> None:
     session.commit()
 
 
+def sembrar(session: Session, demo: bool, password: str | None) -> bool:
+    """Carga la demo solo si se pidió explícitamente y con una contraseña propia (LB-01)."""
+    if not demo:
+        return False
+    password = validar_seed_password(password)
+    crear_usuarios(session, password)
+    cargar_demo(session)
+    return True
+
+
 def main() -> None:
     from app.db import engine
 
     with Session(engine) as session:
         if session.exec(select(Usuario)).first():
             print("Seed: la base ya tiene datos, no se carga nada.")
-            return
-        crear_usuarios(session)
-        cargar_demo(session)
-        print("Seed: datos de demostración cargados.")
+        elif sembrar(session, SEED_DEMO, SEED_PASSWORD):
+            print("Seed: datos de demostración cargados.")
+        else:
+            print("Seed: SEED_DEMO desactivado, no se cargan datos de demostración.")
 
 
 if __name__ == "__main__":

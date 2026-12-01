@@ -23,6 +23,9 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
+    env:
+      # Secreto efímero solo para esta corrida (LB-01: la app no arranca sin uno propio).
+      JWT_SECRET: ci-${{ github.run_id }}-${{ github.run_attempt }}-secreto-efimero-de-pruebas
     defaults:
       run:
         working-directory: backend
@@ -33,6 +36,8 @@ jobs:
       - name: Migraciones y seed sobre base vacía
         env:
           DATABASE_URL: postgresql+psycopg://planta:planta@localhost:5432/planta
+          SEED_DEMO: "true"
+          SEED_PASSWORD: ci-${{ github.run_id }}-demo
         run: |
           uv run alembic upgrade head
           uv run python -m app.seed

@@ -11,6 +11,8 @@ from alembic import op
 import sqlalchemy as sa
 import sqlmodel
 
+import secrets
+
 from app.config import SEED_PASSWORD
 from app.seguridad import hashear_password
 
@@ -52,9 +54,11 @@ def upgrade() -> None:
     # Alembic no detecta valores nuevos de un enum de Postgres.
     op.execute("ALTER TYPE estadopedido ADD VALUE IF NOT EXISTS 'verificado'")
 
-    # Los usuarios existentes quedan con la contraseña inicial (SEED_PASSWORD) hasheada.
+    # Los usuarios existentes quedan con SEED_PASSWORD hasheada; sin ella, con una clave aleatoria
+    # que nadie conoce (hay que resetearla). Nunca con un valor por defecto público (LB-01).
     op.add_column('usuario', sa.Column('password_hash', sqlmodel.sql.sqltypes.AutoString(), nullable=True))
-    op.execute(sa.text("UPDATE usuario SET password_hash = :h").bindparams(h=hashear_password(SEED_PASSWORD)))
+    password = SEED_PASSWORD or secrets.token_urlsafe(24)
+    op.execute(sa.text("UPDATE usuario SET password_hash = :h").bindparams(h=hashear_password(password)))
     op.alter_column('usuario', 'password_hash', nullable=False)
     # ### end Alembic commands ###
 
