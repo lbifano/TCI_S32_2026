@@ -6,6 +6,17 @@ Este repo es la **base de operaciones** de tu TCI. Acá la cátedra va a publica
 
 ---
 
+## 👥 Equipo
+
+| Legajo | Nombre | Email |
+|---|---|---|
+| — | Lautaro Bifano | bifanolautaro@frlp.utn.edu.ar |
+| — | Sergio Maldonado | maldonado.systems@gmail.com |
+
+Guía de desarrollo y puesta en marcha: [`DESARROLLO.md`](DESARROLLO.md).
+
+---
+
 ## 👋 ¿De qué va esto?
 
 Vas a construir, en equipo, **un sistema informático completo** (frontend + backend + base de datos + seguridad + pruebas) con impacto real en la comunidad. No es un TP más: es EL proyecto del cuatrimestre, y empieza hoy.
