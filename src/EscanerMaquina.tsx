@@ -66,7 +66,7 @@ export default function EscanerMaquina({ onDetect }: { onDetect: (codigo: string
   }
 
   return (
-    <div className="mt-2 rounded-xl border border-line bg-cloud/50 p-3" role="group" aria-label="Escáner de máquina">
+    <div className="mt-2 w-full rounded-xl border border-line bg-cloud/50 p-3" role="group" aria-label="Escáner de máquina">
       <div className="mb-2 flex items-center justify-between">
         <p className="text-xs font-bold text-navy">{enVivo ? 'Apuntá la cámara al QR o código de barras' : 'Cámara en vivo no disponible (requiere HTTPS)'}</p>
         <button type="button" aria-label="Cerrar escáner" onClick={() => setAbierto(false)} className="text-slate hover:text-navy"><X size={15} /></button>

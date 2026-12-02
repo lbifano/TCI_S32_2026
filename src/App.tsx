@@ -769,7 +769,7 @@ function Incidents({
           </div>
           <form onSubmit={submit} className="space-y-5 p-5 sm:p-6">
             <div>
-              <div className="mb-2 flex items-center justify-between">
+              <div className="mb-2 flex flex-wrap items-center justify-between">
                 <label htmlFor="machine" className="form-label">Código de máquina *</label>
                 <EscanerMaquina onDetect={setMachine} />
               </div>
@@ -1219,7 +1219,7 @@ function MobileNav({ view, onNavigate, onScan }: { view: View; onNavigate: (view
 
 function MobileNavButton({ item, active, onClick }: { item: (typeof navItems)[number]; active: boolean; onClick: () => void }) {
   const Icon = item.icon
-  return <button type="button" onClick={onClick} aria-current={active ? 'page' : undefined} className={`flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-[0.61rem] font-semibold transition ${active ? 'text-mint' : 'text-white/50'}`}><Icon size={18} /><span className="truncate">{item.label}</span></button>
+  return <button type="button" onClick={onClick} aria-current={active ? 'page' : undefined} className={`flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-[0.61rem] font-semibold transition ${active ? 'text-mint' : 'text-white/50'}`}><Icon size={18} /><span className="max-w-full truncate">{item.label}</span></button>
 }
 
 function MetricCard({ icon, value, label, hint, tone }: { icon: ReactNode; value: string | number; label: string; hint: string; tone: 'teal' | 'amber' | 'blue' | 'mint' }) {
