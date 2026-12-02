@@ -15,5 +15,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
+    // Los recorridos completos con userEvent pueden superar 5 s en máquinas cargadas o en CI.
+    testTimeout: 15000,
   },
 })

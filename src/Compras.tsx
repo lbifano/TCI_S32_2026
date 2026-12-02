@@ -21,7 +21,7 @@ const ESTADO_PEDIDO: Record<Pedido['estado'], string> = {
   verificado: 'Verificado',
 }
 
-function Card({ title, subtitle, icon, children }: { title: string; subtitle: string; icon: ReactNode; children: ReactNode }) {
+export function Card({ title, subtitle, icon, children }: { title: string; subtitle: string; icon: ReactNode; children: ReactNode }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-[0_8px_30px_rgba(23,49,79,0.035)]">
       <div className="flex items-center gap-3 border-b border-line px-5 py-4 sm:px-6">
@@ -36,7 +36,7 @@ function Card({ title, subtitle, icon, children }: { title: string; subtitle: st
   )
 }
 
-const button = 'inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-extrabold transition disabled:cursor-not-allowed disabled:opacity-50'
+export const button = 'inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-extrabold transition disabled:cursor-not-allowed disabled:opacity-50'
 
 export default function Compras({
   user,

@@ -1,4 +1,5 @@
 import {
+  CalendarClock,
   Activity,
   AlertTriangle,
   ArrowLeft,
@@ -51,10 +52,11 @@ import {
   type Usuario,
 } from './api'
 import Compras from './Compras'
+import Mantenimiento from './Mantenimiento'
 import FotosIncidencia from './FotosIncidencia'
 import Login from './Login'
 
-type View = 'dashboard' | 'inventory' | 'incidents' | 'purchases'
+type View = 'dashboard' | 'inventory' | 'incidents' | 'maintenance' | 'purchases'
 type Toast = { title: string; detail: string; error?: boolean } | null
 
 const MOVIMIENTO_LABEL: Record<Movimiento['tipo'], string> = {
@@ -108,6 +110,7 @@ const navItems: { id: View; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'dashboard', label: 'Tablero', icon: LayoutDashboard },
   { id: 'inventory', label: 'Inventario', icon: Boxes },
   { id: 'incidents', label: 'Incidencias', icon: Wrench },
+  { id: 'maintenance', label: 'Mantenimiento', icon: CalendarClock },
   { id: 'purchases', label: 'Compras', icon: ShoppingCart },
 ]
 
@@ -179,6 +182,9 @@ function App() {
 
   const incidents = useMemo(() => rawIncidents.map((item) => toIncident(item, machines)), [rawIncidents, machines])
   const openRepairs = repairs.filter((repair) => repair.estado === 'abierta')
+  // LB-04: controles según el rol (el servidor igual valida cada operación).
+  const canOperate = user?.rol === 'mantenimiento' || user?.rol === 'encargado'
+  const canReport = user?.rol !== 'gerencia'
   const selectedPart = parts.find((part) => part.id === selectedPartId) ?? null
 
   const registerUse = async (repairId: number, code: string, quantity: number) => {
@@ -280,7 +286,10 @@ function App() {
               <Inventory parts={parts} onSelectPart={setSelectedPartId} onScan={() => setScanOpen(true)} />
             )}
             {view === 'incidents' && (
-              <Incidents incidents={incidents} machines={machines} repairs={openRepairs} onAdd={addIncident} onStartRepair={startRepair} canAttach={user.rol !== 'gerencia'} expanded={expandedIncident} onToggle={(id) => setExpandedIncident((current) => (current === id ? null : id))} onError={showError} />
+              <Incidents incidents={incidents} machines={machines} repairs={openRepairs} onAdd={addIncident} onStartRepair={startRepair} canAttach={canReport} canReport={canReport} canRepair={canOperate} expanded={expandedIncident} onToggle={(id) => setExpandedIncident((current) => (current === id ? null : id))} onError={showError} />
+            )}
+            {view === 'maintenance' && (
+              <Mantenimiento user={user} parts={parts} machines={machines} repairs={repairs} incidents={incidents} onChanged={refresh} onError={showError} onNotice={notice} />
             )}
             {view === 'purchases' && (
               <Compras user={user} parts={parts} onChanged={refresh} onError={showError} onNotice={notice} />
@@ -297,12 +306,14 @@ function App() {
         incidents={incidents}
         onClose={() => setScanOpen(false)}
         onRegister={registerUse}
+        canUse={canOperate}
       />
 
       <PartPanel
         part={selectedPart}
         onClose={() => setSelectedPartId(null)}
         onAddStock={addStock}
+        canAddStock={canOperate}
       />
 
       {toast && <ToastMessage toast={toast} onClose={() => setToast(null)} />}
@@ -394,6 +405,7 @@ function TopBar({ view, onLogout, onScan }: { view: View; onLogout: () => void; 
     dashboard: 'Centro de operación',
     inventory: 'Inventario de repuestos',
     incidents: 'Gestión de incidencias',
+    maintenance: 'Preventivos y reparaciones',
     purchases: 'Compras y recepción',
   }
 
@@ -689,6 +701,8 @@ function Incidents({
   onAdd,
   onStartRepair,
   canAttach,
+  canReport,
+  canRepair,
   expanded,
   onToggle,
   onError,
@@ -699,6 +713,8 @@ function Incidents({
   onAdd: (data: NuevaIncidencia, photo: File | null) => Promise<boolean>
   onStartRepair: (incident: Incident) => void
   canAttach: boolean
+  canReport: boolean
+  canRepair: boolean
   expanded: number | null
   onToggle: (id: number) => void
   onError: (error: unknown) => void
@@ -740,7 +756,7 @@ function Incidents({
       </div>
 
       <div className="grid items-start gap-5 xl:grid-cols-[0.95fr_1.35fr]">
-        <Panel className="overflow-hidden xl:sticky xl:top-[7.25rem]">
+        {canReport && <Panel className="overflow-hidden xl:sticky xl:top-[7.25rem]">
           <div className="border-b border-line bg-navy px-5 py-5 text-white sm:px-6">
             <div className="flex items-center gap-3">
               <span className="grid size-10 place-items-center rounded-xl bg-mint text-navy"><ClipboardPlus size={20} /></span>
@@ -813,7 +829,7 @@ function Incidents({
               {sending ? 'Enviando…' : 'Reportar incidencia'} <ArrowRight size={17} />
             </button>
           </form>
-        </Panel>
+        </Panel>}
 
         <Panel className="overflow-hidden">
           <div className="flex items-center justify-between border-b border-line px-5 py-4 sm:px-6">
@@ -850,7 +866,7 @@ function Incidents({
                   <button type="button" onClick={() => onToggle(incident.id)} aria-expanded={expanded === incident.id} className="inline-flex items-center gap-1 font-bold text-steel hover:text-navy">
                     <Camera size={13} /> Fotos
                   </button>
-                  {incident.status === 'Abierta' && (
+                  {canRepair && incident.status === 'Abierta' && (
                     <button type="button" onClick={() => onStartRepair(incident)} className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-navy px-3 py-1.5 text-[0.7rem] font-bold text-white transition hover:bg-steel">
                       <Wrench size={13} /> Iniciar reparación
                     </button>
@@ -877,12 +893,14 @@ function ScanPanel({
   incidents,
   onClose,
   onRegister,
+  canUse,
 }: {
   open: boolean
   repairs: Reparacion[]
   incidents: Incident[]
   onClose: () => void
   onRegister: (repairId: number, code: string, quantity: number) => Promise<boolean>
+  canUse: boolean
 }) {
   const [step, setStep] = useState<'scan' | 'confirm' | 'done'>('scan')
   const [code, setCode] = useState('')
@@ -1024,6 +1042,8 @@ function ScanPanel({
               </div>
             </div>
 
+            {!canUse && <p className="mt-5 rounded-xl bg-cloud p-3.5 text-xs text-slate">Tu rol permite consultar el repuesto. El uso lo registra mantenimiento o el encargado.</p>}
+            {canUse && (<>
             <div className="mt-5">
               <label htmlFor="repair" className="form-label">Reparación asociada *</label>
               <select id="repair" required className="form-control" value={repairId} onChange={(event) => setRepairId(Number(event.target.value))}>
@@ -1056,6 +1076,7 @@ function ScanPanel({
             <button type="button" onClick={confirm} disabled={busy || !selectedRepair || available(part) === 0} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-navy px-4 py-3.5 text-sm font-extrabold text-white transition hover:bg-steel disabled:cursor-not-allowed disabled:opacity-50">
               Confirmar y descontar stock <ArrowRight size={17} />
             </button>
+            </>)}
           </div>
         )}
 
@@ -1072,7 +1093,7 @@ function ScanPanel({
   )
 }
 
-function PartPanel({ part, onClose, onAddStock }: { part: Part | null; onClose: () => void; onAddStock: (partId: number, quantity: number, location: string) => Promise<boolean> }) {
+function PartPanel({ part, onClose, onAddStock, canAddStock }: { part: Part | null; onClose: () => void; onAddStock: (partId: number, quantity: number, location: string) => Promise<boolean>; canAddStock: boolean }) {
   const [entryOpen, setEntryOpen] = useState(false)
   const [quantity, setQuantity] = useState(1)
   const [location, setLocation] = useState('')
@@ -1166,7 +1187,7 @@ function PartPanel({ part, onClose, onAddStock }: { part: Part | null; onClose: 
 
           {!entryOpen ? (
             <div className="grid grid-cols-2 gap-3">
-              <button type="button" onClick={() => setEntryOpen(true)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-navy px-4 py-3 text-sm font-bold text-white transition hover:bg-steel"><PackageCheck size={17} /> Ingresar stock</button>
+              {canAddStock && <button type="button" onClick={() => setEntryOpen(true)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-navy px-4 py-3 text-sm font-bold text-white transition hover:bg-steel"><PackageCheck size={17} /> Ingresar stock</button>}
               <button type="button" onClick={toggleHistory} aria-expanded={Boolean(history)} className="inline-flex items-center justify-center gap-2 rounded-xl border border-line px-4 py-3 text-sm font-bold text-navy transition hover:bg-cloud"><FileText size={17} /> {history ? 'Ocultar historial' : 'Ver historial'}</button>
             </div>
           ) : (
@@ -1187,7 +1208,7 @@ function PartPanel({ part, onClose, onAddStock }: { part: Part | null; onClose: 
 
 function MobileNav({ view, onNavigate, onScan }: { view: View; onNavigate: (view: View) => void; onScan: () => void }) {
   return (
-    <nav aria-label="Navegación móvil" className="fixed inset-x-3 bottom-3 z-30 grid grid-cols-[1fr_1fr_4.25rem_1fr_1fr] items-end rounded-2xl border border-white/10 bg-navy px-2 pb-2 pt-2 text-white shadow-[0_14px_40px_rgba(23,49,79,0.28)] lg:hidden">
+    <nav aria-label="Navegación móvil" className="fixed inset-x-3 bottom-3 z-30 grid grid-cols-[1fr_1fr_4.25rem_1fr_1fr_1fr] items-end rounded-2xl border border-white/10 bg-navy px-2 pb-2 pt-2 text-white shadow-[0_14px_40px_rgba(23,49,79,0.28)] lg:hidden">
       {navItems.slice(0, 2).map((item) => <MobileNavButton key={item.id} item={item} active={view === item.id} onClick={() => onNavigate(item.id)} />)}
       <button type="button" onClick={onScan} aria-label="Escanear repuesto" className="-mt-7 mx-auto grid size-14 place-items-center rounded-2xl border-[5px] border-canvas bg-teal text-navy shadow-lg transition active:scale-95"><ScanLine size={23} /></button>
       {navItems.slice(2).map((item) => <MobileNavButton key={item.id} item={item} active={view === item.id} onClick={() => onNavigate(item.id)} />)}

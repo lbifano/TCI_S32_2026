@@ -111,7 +111,27 @@ export type Reparacion = {
   descripcion: string
   incidencia_id: number | null
   estado: 'abierta' | 'finalizada'
+  programada_para?: string | null
+  creada_en?: string
+  finalizada_en?: string | null
+  informe_resolucion?: string | null
 }
+
+export type Reserva = {
+  id: number
+  reparacion_id: number
+  repuesto_id: number
+  cantidad: number
+  estado: 'activa' | 'liberada' | 'consumida'
+  creada_en: string
+  creada_por_id: number
+  liberada_por_id: number | null
+  motivo_liberacion: string | null
+}
+
+export type LineaUso = { id: number; reparacion_id: number; repuesto_id: number; cantidad: number; registrada_en: string; usuario_id: number }
+
+export type NuevaMaquina = { codigo: string; nombre: string; tipo: string; repuesto_ids: number[] }
 
 export type Movimiento = {
   id: number
@@ -208,6 +228,16 @@ export const api = {
   reparaciones: () => request<Reparacion[]>('/reparaciones'),
   iniciarReparacion: (incidencia_id: number, descripcion: string) =>
     post<Reparacion>('/reparaciones', { tipo: 'correctiva', incidencia_id, descripcion }),
+  crearPreventivo: (descripcion: string, programada_para: string | null) =>
+    post<Reparacion>('/reparaciones', { tipo: 'preventiva', descripcion, programada_para }),
+  finalizarReparacion: (reparacionId: number, informe: string) =>
+    post<Reparacion>(`/reparaciones/${reparacionId}/finalizar`, { informe }),
+  usos: (reparacionId: number) => request<LineaUso[]>(`/reparaciones/${reparacionId}/usos`),
+  reservas: () => request<Reserva[]>('/reservas'),
+  reservar: (reparacion_id: number, repuesto_id: number, cantidad: number) =>
+    post<Reserva>('/reservas', { reparacion_id, repuesto_id, cantidad }),
+  liberarReserva: (reservaId: number, motivo: string) => post<Reserva>(`/reservas/${reservaId}/liberar`, { motivo }),
+  crearMaquina: (datos: NuevaMaquina) => post<Maquina>('/maquinas', datos),
   registrarUso: (reparacionId: number, repuesto_codigo: string, cantidad: number) =>
     post<unknown>(`/reparaciones/${reparacionId}/usos`, { repuesto_codigo, cantidad }),
   listaCompras: () => request<ItemListaCompras[]>('/lista-compras'),
