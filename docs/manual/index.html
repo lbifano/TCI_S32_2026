@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual Planta en orden</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  work: un manual de operación de planta, claro y seguro, para gente con el celular en la mano
+   IDEA   el cuaderno de turno del área de mantenimiento: cada sección es un procedimiento con su pantalla
+   PICTURE portada con la app real en laptop y celular; recorrido del repuesto como una línea de estaciones
+   COLOUR navy #17314f de la app como campo dominante, teal #19a896 de acción, mint de apoyo, coral/ámbar para alertas
+   TYPE   Figtree 800 para títulos, Figtree 400-600 para el texto
+   LAYOUT texto a la izquierda y pantalla a la derecha en escritorio; en celular: título, pantalla, pasos */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1d2e);--ink:light-dark(#1b2b38,#e6eef4);--soft:light-dark(#687b89,#9fb2c1);
+  --navy:#17314f;--steel:light-dark(#426887,#8fb3d1);--teal:#19a896;--tealdk:light-dark(#087b70,#5fd3c2);--mint:#9fe2d7;
+  --cloud:light-dark(#edf2f5,#162a40);--line:light-dark(#dbe4e9,#24405e);--amber:#f2b84b;--amberdk:light-dark(#a9680b,#f2b84b);--coral:light-dark(#d95852,#f08a84);
+  --card:light-dark(#ffffff,#132539)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Figtree,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,3.6vw,44px);color:var(--ink)}
+h3{font-size:20px;margin-top:28px}
+p{margin:.6em 0;max-width:68ch}
+a{color:var(--tealdk)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(36px,5vw,80px) max(5vw,16px)}
+
+/* Portada */
+.cover{background:var(--navy);color:#fff;position:relative;overflow:hidden;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:44px 44px}
+.cover .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:clamp(24px,4vw,64px);align-items:center}
+.brand{display:flex;align-items:center;gap:14px;font-weight:700;font-size:18px}
+.logo{width:48px;height:48px;border-radius:14px;background:var(--mint);display:grid;place-items:center;flex:none}
+.cover h1{font-size:clamp(44px,6vw,76px);margin:28px 0 18px;color:#fff}
+.cover .lead{font-size:19px;color:#c9dbe8;max-width:34ch}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.pill{border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 14px;font-size:14px;color:#dbe9f2;white-space:nowrap}
+.stage{position:relative;padding-bottom:9%}
+.laptop{border-radius:14px;background:#0b1a2b;padding:10px 10px 12px;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.laptop img{border-radius:6px}
+.stage .phone{position:absolute;right:-2%;bottom:0;width:30%}
+.phone{border-radius:30px;background:#0b1a2b;padding:8px;box-shadow:0 24px 50px rgba(0,0,0,.35)}
+.phone img{border-radius:23px}
+
+/* Índice */
+.toc{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding:10px max(5vw,16px);scrollbar-width:none}
+.toc a{flex:none;text-decoration:none;color:var(--soft);font-weight:600;font-size:14px;padding:8px 12px;border-radius:10px}
+.toc a:hover{background:var(--cloud);color:var(--ink)}
+
+/* Secciones */
+.sec .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,64px);align-items:start}
+.sec.alt{background:var(--cloud)}
+.sec.solo .wrap{display:block}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--tealdk);font-size:15px;margin-bottom:12px}
+.who{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+.role{font-size:13px;font-weight:700;border-radius:999px;padding:3px 11px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.role.op{color:#2f6f9b}.role.mt{color:var(--tealdk)}.role.en{color:var(--amberdk)}.role.ge{color:var(--soft)}
+ol.steps{list-style:none;padding:0;margin:18px 0;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 14px 46px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:9px;background:var(--navy);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
+:root[data-theme=dark] ol.steps li::before{background:var(--teal);color:var(--navy)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) ol.steps li::before{background:var(--teal);color:var(--navy)}}
+.note{border-radius:14px;padding:14px 16px;margin:16px 0;background:var(--card);border:1px solid var(--line);font-size:15.5px}
+.note>b:first-child{display:block;margin-bottom:2px}
+.note.warn{border-color:color-mix(in srgb,var(--amber) 55%,var(--line));background:color-mix(in srgb,var(--amber) 11%,var(--card))}
+.note.tip{border-color:color-mix(in srgb,var(--teal) 50%,var(--line));background:color-mix(in srgb,var(--teal) 8%,var(--card))}
+.shots{display:grid;gap:18px}
+.shots.duo{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);align-items:end}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--soft);margin-top:10px}
+.frame{border-radius:12px;background:var(--navy);padding:7px;box-shadow:0 18px 40px rgba(23,49,79,.18)}
+.frame img{border-radius:7px}
+.sticky{position:sticky;top:76px}
+
+/* Recorrido del repuesto */
+.route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:34px;position:relative}
+.route::before{content:"";position:absolute;left:10%;right:10%;top:27px;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--steel),var(--teal) 55%,var(--amber))}
+.stop{position:relative;text-align:center;padding:0 8px}
+.dot{width:60px;height:60px;margin:0 auto 14px;border-radius:50%;background:var(--card);border:6px solid var(--teal);display:grid;place-items:center;position:relative;z-index:1}
+.stop:first-child .dot{border-color:var(--steel)}.stop:last-child .dot{border-color:var(--amber)}
+.dot svg{width:24px;height:24px;stroke:var(--ink)}
+.stop b{display:block;font-size:17px}
+.stop span{font-size:14.5px;color:var(--soft);display:block;max-width:22ch;margin:4px auto 0}
+
+/* Tabla de permisos */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin-top:22px;font-size:15.5px;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left}
+thead th{background:var(--navy);color:#fff;font-weight:700;font-size:14.5px;white-space:nowrap}
+td.y,td.n,td.v{text-align:center;font-weight:800}
+td.y{color:var(--tealdk)}td.n{color:color-mix(in srgb,var(--soft) 55%,transparent)}td.v{color:var(--steel)}
+tbody tr:last-child td{border-bottom:0}
+th .s{display:none}
+@media (max-width:600px){th .s{display:inline}}
+.legend{font-size:14px;color:var(--soft);margin-top:10px}
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
+.faq .note{margin:0}
+dl.gl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 24px;margin-top:22px}
+dl.gl dt{font-weight:700}dl.gl dd{margin:0;color:var(--soft)}
+footer{background:var(--navy);color:#c9dbe8;font-size:14.5px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+
+@media (max-width:900px){
+  .cover .wrap,.sec .wrap{grid-template-columns:minmax(0,1fr)}
+  .sticky{position:static}
+  .route{grid-template-columns:minmax(0,1fr);gap:18px}
+  .route::before{left:27px;right:auto;top:20px;bottom:20px;width:6px;height:auto;background:linear-gradient(180deg,var(--steel),var(--teal) 55%,var(--amber))}
+  .stop{display:grid;grid-template-columns:60px minmax(0,1fr);gap:16px;text-align:left;padding:0;align-items:center}
+  .dot{margin:0}.stop span{margin:2px 0 0}
+  .faq{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:600px){
+  .shots.duo{grid-template-columns:minmax(0,1fr)}
+  .shots.duo .phone{max-width:260px;margin:0 auto}
+  dl.gl{grid-template-columns:minmax(0,1fr);gap:2px}dl.gl dd{margin-bottom:10px}
+  table{font-size:13.5px}th,td{padding:8px 6px}
+  th .l{display:none}
+}
+
+/* Impresión / PDF */
+@page{size:A4;margin:14mm 13mm}
+@page:first{margin:0}
+@media print{
+  :root{color-scheme:light}
+  body{font-size:11.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .toc{display:none}
+  .cover{min-height:297mm;display:flex;align-items:center;break-after:page}
+  .cover .wrap{grid-template-columns:minmax(0,1fr);padding:0 6mm}
+  .cover h1{font-size:54pt}
+  .stage{max-width:150mm;margin-top:10mm}
+  .band{padding:8mm 0}
+  .sec{break-before:page;background:none!important}
+  .sec .wrap{display:flex;flex-direction:column;gap:6mm}
+  .sec .wrap>figure,.sec .wrap>.shots{order:-1;width:100%;max-width:150mm;margin:0 auto}
+  #ingreso figure{max-width:105mm!important}
+  .sec.pair .wrap{display:grid;grid-template-columns:minmax(0,1fr) 62mm;align-items:start}
+  .sec.pair .wrap>figure{order:0;max-width:none}
+  .shots.inv{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .faq{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .sticky{position:static}
+  .shots.duo{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+  .frame,.phone,.laptop{box-shadow:none}
+  figure,.note,ol.steps li,tr,.stop{break-inside:avoid}
+  h2,h3{break-after:avoid}
+  .route{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .route::before{left:10%;right:10%;top:27px;bottom:auto;width:auto;height:6px;background:linear-gradient(90deg,#426887,#19a896 55%,#f2b84b)}
+  .stop{display:block;text-align:center}.dot{margin:0 auto 10px}
+  footer{break-before:avoid}
+}
+@media (prefers-reduced-motion:no-preference){.stage .phone{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-8px)}}}
+@media print{.stage .phone{animation:none}}
+</style>
+</head>
+<body>
+
+<header class="cover band">
+  <div class="wrap">
+    <div>
+      <div class="brand"><span class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#17314f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M17 18h1M12 18h1M7 18h1"/></svg></span>Planta en orden</div>
+      <h1>Manual de usuario</h1>
+      <p class="lead">Stock de repuestos, incidencias, mantenimiento y compras de la planta, desde el celular o la PC.</p>
+      <div class="meta"><span class="pill">Versión 1.0</span><span class="pill">Diciembre 2026</span><span class="pill">TCI · Comisión S32 · UTN FRLP</span></div>
+    </div>
+    <div class="stage">
+      <div class="laptop"><img src="capturas/02-tablero.webp" alt="Tablero de Planta en orden en una computadora"></div>
+      <div class="phone"><img src="capturas/10-movil-tablero.webp" alt="Tablero en el celular"></div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Secciones del manual"><div class="wrap">
+  <a href="#sistema">El sistema</a><a href="#roles">Roles</a><a href="#ingreso">Ingreso</a><a href="#tablero">Tablero</a><a href="#inventario">Inventario</a><a href="#escaneo">Escanear y usar</a><a href="#incidencias">Incidencias</a><a href="#mantenimiento">Mantenimiento</a><a href="#compras">Compras</a><a href="#correo">Avisos por correo</a><a href="#problemas">Problemas frecuentes</a><a href="#glosario">Glosario</a>
+</div></nav>
+
+<main>
+<section class="sec solo band" id="sistema"><div class="wrap">
+  <h2>Escaneás el código, se descuenta el stock y siempre sabés dónde está cada repuesto</h2>
+  <p>Planta en orden reemplaza las planillas del almacén de mantenimiento. Cada repuesto tiene un código QR o de barras en su envase: cuando se usa en una reparación, se escanea y el sistema descuenta la unidad, avisa si quedó por debajo del mínimo y guarda en qué máquina se usó. Este es el recorrido completo de una pieza:</p>
+  <div class="route" role="list">
+    <div class="stop" role="listitem"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg></div><div><b>Pedido</b><span>Se compra por umbral, faltante o requerimiento.</span></div></div>
+    <div class="stop" role="listitem"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg></div><div><b>Recepción</b><span>Se carga lo que llegó, exacto y completo.</span></div></div>
+    <div class="stop" role="listitem"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div><div><b>Ubicación</b><span>Queda guardado en pasillo, estante y nivel.</span></div></div>
+    <div class="stop" role="listitem"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg></div><div><b>Uso</b><span>Se escanea en la reparación y se descuenta.</span></div></div>
+    <div class="stop" role="listitem"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg></div><div><b>Alerta</b><span>Si toca el mínimo, avisa y vuelve a la lista de compras.</span></div></div>
+  </div>
+  <p style="margin-top:30px">Todo ese recorrido queda en la <b>trazabilidad</b> del repuesto, que se consulta desde su ficha. Los operarios y el personal de mantenimiento trabajan desde el celular, en la planta; encargados y gerencia, desde la PC.</p>
+</div></section>
+
+<section class="sec alt solo band" id="roles"><div class="wrap">
+  <h2>Cada persona ve las acciones de su rol</h2>
+  <p>El sistema tiene cuatro roles. Si a alguien le falta un botón que figura en este manual, es porque su rol no tiene esa acción. La consulta (stock, fichas, incidencias, pedidos) está abierta a todos.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Acción</th><th><span class="l">Operario</span><span class="s">Oper.</span></th><th><span class="l">Mantenimiento</span><span class="s">Mant.</span></th><th><span class="l">Encargado</span><span class="s">Enc.</span></th><th><span class="l">Gerencia</span><span class="s">Ger.</span></th></tr></thead>
+    <tbody>
+      <tr><td>Consultar stock, fichas y trazabilidad</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+      <tr><td>Reportar incidencias y adjuntar fotos</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="n">—</td></tr>
+      <tr><td>Iniciar y cerrar reparaciones</td><td class="n">—</td><td class="y">✓</td><td class="y">✓</td><td class="n">—</td></tr>
+      <tr><td>Registrar el uso de un repuesto</td><td class="n">—</td><td class="y">✓</td><td class="y">✓</td><td class="n">—</td></tr>
+      <tr><td>Ingresar stock y recibir pedidos</td><td class="n">—</td><td class="y">✓</td><td class="y">✓</td><td class="n">—</td></tr>
+      <tr><td>Reportar faltantes (generar pedido)</td><td class="n">—</td><td class="y">✓</td><td class="y">✓</td><td class="n">—</td></tr>
+      <tr><td>Planificar preventivos y reservar repuestos</td><td class="n">—</td><td class="y">✓</td><td class="y">✓</td><td class="n">—</td></tr>
+      <tr><td>Liberar una reserva</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td><td class="n">—</td></tr>
+      <tr><td>Lista de compras y requerimientos</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td><td class="v">ver</td></tr>
+      <tr><td>Delegar y verificar recepciones</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td><td class="n">—</td></tr>
+      <tr><td>Registrar máquinas y repuestos nuevos</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td><td class="n">—</td></tr>
+    </tbody>
+  </table></div>
+  <p class="legend">Gerencia es de solo lectura: puede abrir el escáner para consultar un repuesto, pero no registrar movimientos.</p>
+</div></section>
+
+<section class="sec band" id="ingreso"><div class="wrap">
+  <div>
+    <span class="kicker">Primeros pasos</span>
+    <h2>Ingresá con tu usuario y la sesión dura un turno</h2>
+    <ol class="steps">
+      <li>Abrí la dirección del sistema en el navegador del celular o de la PC.</li>
+      <li>Escribí tu <b>usuario</b> y tu <b>contraseña</b>, y tocá <b>Ingresar</b>.</li>
+      <li>Vas a ver el <b>Tablero</b> con tu nombre y el turno activo (mañana, tarde o noche).</li>
+    </ol>
+    <p>La sesión dura 8 horas, lo que dura un turno. Después el sistema vuelve a pedir la contraseña. Para salir antes, usá el ícono de <b>Cerrar sesión</b>, al pie del menú en la PC o arriba a la derecha en el celular.</p>
+    <h3>Cómo moverse</h3>
+    <p>En la PC, el menú de la izquierda lleva a <b>Tablero, Inventario, Incidencias, Mantenimiento</b> y <b>Compras</b>. En el celular, esas secciones están en la barra inferior, y el botón verde del centro abre el escáner de repuestos.</p>
+    <div class="note tip"><b>Usuarios y contraseñas</b>Los entrega el encargado del sistema. No compartas tu usuario: cada movimiento queda registrado a tu nombre.</div>
+  </div>
+  <figure class="sticky"><div class="frame"><img src="capturas/01-login.webp" alt="Pantalla de ingreso"></div><figcaption>Pantalla de ingreso.</figcaption></figure>
+</div></section>
+
+<section class="sec alt band" id="tablero"><div class="wrap">
+  <div>
+    <span class="kicker">Tablero</span>
+    <h2>Lo que necesita atención en tu turno, en una sola pantalla</h2>
+    <div class="who"><span class="role op">Operario</span><span class="role mt">Mantenimiento</span><span class="role en">Encargado</span><span class="role ge">Gerencia</span></div>
+    <p>El bloque azul, <b>Pulso de planta</b>, resume cuántos repuestos están bajo mínimo, cuántas incidencias siguen abiertas, cuántos repuestos no tienen unidades disponibles y cuántas incidencias son de prioridad alta.</p>
+    <p>A la derecha, cuatro indicadores: unidades disponibles, repuestos bajo mínimo, incidencias activas y unidades reservadas para preventivos.</p>
+    <p><b>Stock que requiere atención</b> lista los repuestos con disponible igual o menor a su mínimo. Tocá uno para abrir su ficha. <b>Últimos movimientos</b> muestra lo que pasó en el turno: usos, reservas, ingresos y liberaciones.</p>
+    <div class="note"><b>Disponible no es lo mismo que físico</b>Disponible = unidades en el estante menos las reservadas para preventivos. Las alertas se calculan sobre el disponible.</div>
+  </div>
+  <figure class="sticky"><div class="frame"><img src="capturas/09-gerencia.webp" alt="Tablero con repuestos bajo mínimo e incidencias abiertas"></div><figcaption>Tablero: tres repuestos bajo mínimo, uno sin stock y dos incidencias abiertas.</figcaption></figure>
+</div></section>
+
+<section class="sec band" id="inventario"><div class="wrap">
+  <div>
+    <span class="kicker">Inventario</span>
+    <h2>Buscá cualquier repuesto y abrí su ficha completa</h2>
+    <div class="who"><span class="role op">Operario</span><span class="role mt">Mantenimiento</span><span class="role en">Encargado</span><span class="role ge">Gerencia</span></div>
+    <ol class="steps">
+      <li>Entrá a <b>Inventario</b> y buscá por nombre, código, máquina o ubicación. Los filtros <b>Todos</b>, <b>Bajo mínimo</b> y <b>Con reserva</b> acotan la lista.</li>
+      <li>Tocá un repuesto para abrir su <b>ficha</b>: físico, reservado y disponible, ubicación exacta y máquinas donde se usa.</li>
+      <li>Tocá <b>Ver historial</b> para ver su trazabilidad: cuándo se pidió, cuándo se recibió y en qué reparación se usó.</li>
+    </ol>
+    <h3>Ingresar stock recibido</h3>
+    <div class="who"><span class="role mt">Mantenimiento</span><span class="role en">Encargado</span></div>
+    <p>Desde la ficha, <b>Ingresar stock</b> pide la cantidad y la <b>ubicación</b> con el formato pasillo-estante-nivel, por ejemplo <code>A-03-12</code>. Si la mercadería viene de un pedido de compra, conviene registrarla desde <a href="#compras">Compras</a>, así el pedido queda cerrado.</p>
+    <div class="note warn"><b>Aviso de umbral</b>Cuando un repuesto llega a su mínimo, la ficha lo marca en ámbar (o en rojo si no queda ninguno), el encargado recibe un correo y el repuesto pasa solo a la lista de compras.</div>
+  </div>
+  <div class="shots inv sticky">
+    <figure><div class="frame"><img src="capturas/03-inventario.webp" alt="Listado de inventario"></div><figcaption>Listado con disponible, reservado, mínimo y ubicación.</figcaption></figure>
+    <figure><div class="frame"><img src="capturas/04b-historial.webp" alt="Ficha de repuesto con trazabilidad"></div><figcaption>Ficha de la correa dentada T10: sin stock y con un pedido urgente en curso.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="sec alt pair band" id="escaneo"><div class="wrap">
+  <div>
+    <span class="kicker">Escanear y usar un repuesto</span>
+    <h2>Registrar un uso lleva tres toques</h2>
+    <div class="who"><span class="role mt">Mantenimiento</span><span class="role en">Encargado</span></div>
+    <ol class="steps">
+      <li>Tocá el botón verde de escaneo (en el celular, el del centro de la barra inferior; en la PC, <b>Escanear</b>).</li>
+      <li>Sacá una foto de la <b>etiqueta</b> del repuesto, con el QR o el código de barras a la vista, o escribí el código y tocá <b>Buscar</b>.</li>
+      <li>Elegí la <b>reparación abierta</b> en la que lo usaste y la <b>cantidad</b>, y confirmá. El stock se descuenta en el momento.</li>
+    </ol>
+    <p>Si después del uso el disponible queda por debajo del mínimo, el sistema lo avisa antes de confirmar. Las unidades reservadas para un preventivo no se pueden usar en otra reparación.</p>
+    <div class="note tip"><b>Consejos para la foto</b>Acercá la cámara a la etiqueta, con buena luz y sin reflejos. Si el sistema no reconoce el código, lo dice y podés escribirlo a mano.</div>
+    <div class="note"><b>Qué se reconoce</b>El sistema identifica el repuesto por el código impreso en su etiqueta. Una pieza suelta sin etiqueta no se reconoce por su forma: en ese caso, buscala por nombre en Inventario.</div>
+  </div>
+  <figure class="sticky" style="max-width:340px;justify-self:center"><div class="phone"><img src="capturas/05-movil-escanear.webp" alt="Escáner de repuestos en el celular"></div><figcaption>Escáner de repuestos en el celular.</figcaption></figure>
+</div></section>
+
+<section class="sec band" id="incidencias"><div class="wrap">
+  <div>
+    <span class="kicker">Incidencias</span>
+    <h2>Reportá una falla identificando la máquina por su código</h2>
+    <div class="who"><span class="role op">Operario</span><span class="role mt">Mantenimiento</span><span class="role en">Encargado</span></div>
+    <ol class="steps">
+      <li>Entrá a <b>Incidencias</b> y tocá <b>Escanear código de máquina</b>.</li>
+      <li>Apuntá la cámara al QR o código de barras de la máquina: al leerlo, el código se completa solo y aparece el nombre del equipo. Si la cámara en vivo no está disponible, tocá <b>Sacar foto del código</b>. También podés escribir el código, por ejemplo <code>MAQ-F04</code>.</li>
+      <li>Completá <b>¿Qué ocurre?</b>, el <b>detalle</b> y la <b>prioridad</b> (baja, media o alta).</li>
+      <li>Si podés, adjuntá una foto de la falla (JPG o PNG) y tocá <b>Reportar incidencia</b>.</li>
+    </ol>
+    <p>El reporte aparece en <b>Reportes activos</b> y le llega un correo a mantenimiento y a los encargados. Si la foto no se pudo subir, la incidencia queda guardada igual y se puede reintentar solo el adjunto.</p>
+    <h3>Atender una incidencia</h3>
+    <div class="who"><span class="role mt">Mantenimiento</span><span class="role en">Encargado</span></div>
+    <p><b>Iniciar reparación</b> abre una reparación correctiva vinculada a la incidencia. Desde ese momento se pueden registrar en ella los repuestos usados, y se cierra con su informe desde <a href="#mantenimiento">Mantenimiento</a>.</p>
+    <div class="note warn"><b>La cámara en vivo pide una conexión segura</b>El navegador solo abre la cámara en vivo si el sistema se usa con HTTPS. En la red local sin HTTPS, usá <b>Sacar foto del código</b>: funciona igual.</div>
+  </div>
+  <div class="shots duo sticky">
+    <figure><div class="frame"><img src="capturas/06b-incidencias.webp" alt="Formulario y reportes activos"></div><figcaption>Formulario de reporte y reportes activos.</figcaption></figure>
+    <figure><div class="phone"><img src="capturas/06-movil-incidencia.webp" alt="Código de máquina leído con la cámara"></div><figcaption>Código leído: MAQ-F04, Fraccionadora F-04.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="sec alt band" id="mantenimiento"><div class="wrap">
+  <div>
+    <span class="kicker">Mantenimiento</span>
+    <h2>Planificá preventivos con repuestos apartados y cerrá cada trabajo con su informe</h2>
+    <div class="who"><span class="role mt">Mantenimiento</span><span class="role en">Encargado</span></div>
+    <h3>Mantenimiento preventivo</h3>
+    <ol class="steps">
+      <li>Escribí la descripción, elegí la fecha y tocá <b>Nuevo preventivo</b>.</li>
+      <li>En el preventivo, elegí un repuesto y la cantidad, y tocá <b>Reservar</b>. Esas unidades dejan de estar disponibles para otras reparaciones.</li>
+      <li>Al terminar, escribí el <b>informe de lo realizado</b> y tocá <b>Ejecutar preventivo</b>: las reservas se consumen y se descuentan del stock.</li>
+    </ol>
+    <p>Si hace falta usar una pieza reservada en otra cosa, solo un <b>encargado</b> puede tocar <b>Liberar</b>, siempre con un motivo. El sistema avisa por correo de inmediato.</p>
+    <h3>Reparaciones correctivas</h3>
+    <p>Las reparaciones iniciadas desde una incidencia se listan en <b>Reparaciones correctivas en curso</b>. Se cierran escribiendo el <b>informe de resolución</b> y tocando <b>Cerrar reparación</b>; el informe les llega a encargados y gerencia.</p>
+    <h3>Máquinas</h3>
+    <div class="who"><span class="role en">Encargado</span></div>
+    <p>Para dar de alta un equipo nuevo, completá código, nombre y tipo, marcá los repuestos que hay que mantener en stock para esa máquina y tocá <b>Registrar máquina</b>.</p>
+  </div>
+  <figure class="sticky"><div class="frame"><img src="capturas/07-mantenimiento.webp" alt="Pantalla de mantenimiento"></div><figcaption>Preventivos con reservas, correctivas en curso y máquinas.</figcaption></figure>
+</div></section>
+
+<section class="sec band" id="compras"><div class="wrap">
+  <div>
+    <span class="kicker">Compras</span>
+    <h2>La lista de compras se arma sola y cada pedido se recibe completo</h2>
+    <h3>Lista de compras</h3>
+    <div class="who"><span class="role en">Encargado</span><span class="role ge">Gerencia (consulta)</span></div>
+    <p>Incluye automáticamente los repuestos que llegaron a su mínimo, con una cantidad sugerida, y los <b>requerimientos</b> que cargó un encargado (un pedido específico o una previsión de demanda, siempre con su motivo). Marcá los ítems, elegí la urgencia y tocá <b>Generar pedido</b>.</p>
+    <h3>Reportar un faltante</h3>
+    <div class="who"><span class="role mt">Mantenimiento</span><span class="role en">Encargado</span></div>
+    <p>Si necesitás una pieza y no hay stock, elegí el repuesto, la cantidad y la urgencia (normal o urgente) y tocá <b>Generar pedido de compra</b>. Se notifica por correo a los encargados y a la gerencia.</p>
+    <h3>Recibir un pedido</h3>
+    <ol class="steps">
+      <li>Cuando llega la mercadería, abrí el pedido y tocá <b>Registrar recepción</b>.</li>
+      <li>Cargá la cantidad recibida de cada línea y su <b>ubicación</b> en el almacén, y tocá <b>Guardar recepción</b>.</li>
+      <li>Si la tarea la hizo otra persona, el encargado tocá <b>Verificar recepción</b> para supervisarla.</li>
+    </ol>
+    <p>El encargado puede <b>delegar</b> la recepción en otra persona antes de que llegue el pedido.</p>
+    <div class="note warn"><b>La recepción tiene que ser exacta</b>El sistema solo acepta la recepción si coincide con lo pedido: todas las líneas, con la misma cantidad. Si llegó de menos o de más, no se guarda y el stock no cambia. Hablá con el encargado.</div>
+  </div>
+  <figure class="sticky"><div class="frame"><img src="capturas/08-compras.webp" alt="Pantalla de compras"></div><figcaption>Lista de compras, pedidos y reporte de faltantes.</figcaption></figure>
+</div></section>
+
+<section class="sec alt solo band" id="correo"><div class="wrap">
+  <h2>Los eventos importantes llegan por correo a quien corresponde</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Evento</th><th>Lo reciben</th></tr></thead>
+    <tbody>
+      <tr><td>Un repuesto llega a su mínimo</td><td>Encargados</td></tr>
+      <tr><td>Se reporta una incidencia</td><td>Mantenimiento y encargados</td></tr>
+      <tr><td>Se genera un pedido de compra (normal o urgente)</td><td>Encargados y gerencia</td></tr>
+      <tr><td>Se usa un repuesto en una reparación</td><td>Encargados</td></tr>
+      <tr><td>Se libera una reserva de un preventivo</td><td>Encargados y mantenimiento</td></tr>
+      <tr><td>Se cierra una reparación con su informe</td><td>Encargados y gerencia</td></tr>
+      <tr><td>Alguien que no es encargado recibe un pedido</td><td>Encargados, para que lo verifiquen</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="sec solo band" id="problemas"><div class="wrap">
+  <h2>Problemas frecuentes</h2>
+  <div class="faq">
+    <div class="note"><b>No se abre la cámara en vivo</b>El navegador la bloquea si el sistema no usa HTTPS, o si no diste permiso. Usá <b>Sacar foto del código</b> o escribí el código.</div>
+    <div class="note"><b>“No se reconoció ningún código en la foto”</b>Acercá la cámara, evitá reflejos y que la etiqueta ocupe buena parte de la imagen. Solo se aceptan JPG o PNG.</div>
+    <div class="note"><b>“Se leyó X, pero no corresponde a…”</b>El código se leyó bien, pero no está registrado. Revisá que sea la etiqueta correcta o pedile al encargado que dé de alta la máquina o el repuesto.</div>
+    <div class="note"><b>No me deja usar un repuesto</b>Puede no haber unidades disponibles o estar todas reservadas para un preventivo. Para usar una reserva, un encargado tiene que liberarla.</div>
+    <div class="note"><b>La recepción del pedido da error</b>Lo recibido no coincide con lo pedido. El sistema exige la recepción completa y exacta: revisá cantidades y líneas.</div>
+    <div class="note"><b>Me pide la contraseña de nuevo</b>La sesión vence a las 8 horas, al terminar el turno. Volvé a ingresar.</div>
+    <div class="note"><b>No veo un botón del manual</b>Tu rol no tiene esa acción. Mirá la tabla de <a href="#roles">roles</a>.</div>
+    <div class="note"><b>La foto de la incidencia no se subió</b>La incidencia ya quedó guardada. Abrila en Reportes activos, tocá <b>Fotos</b> y usá <b>Adjuntar foto</b>. No repitas el reporte.</div>
+  </div>
+</div></section>
+
+<section class="sec alt solo band" id="glosario"><div class="wrap">
+  <h2>Glosario</h2>
+  <dl class="gl">
+    <dt>Stock físico</dt><dd>Unidades que están en el estante.</dd>
+    <dt>Reservado</dt><dd>Unidades apartadas para un mantenimiento preventivo. No se pueden usar en otra cosa sin la autorización de un encargado.</dd>
+    <dt>Disponible</dt><dd>Físico menos reservado. Es lo que se puede usar ya.</dd>
+    <dt>Umbral mínimo</dt><dd>Cantidad propia de cada repuesto. Cuando el disponible llega a ese número, el sistema avisa y lo suma a la lista de compras.</dd>
+    <dt>Ubicación</dt><dd>Lugar del almacén con el formato pasillo-estante-nivel, por ejemplo A-03-12.</dd>
+    <dt>Incidencia</dt><dd>Falla o pedido de reparación reportado sobre una máquina.</dd>
+    <dt>Reparación correctiva</dt><dd>Trabajo que atiende una incidencia.</dd>
+    <dt>Preventivo</dt><dd>Mantenimiento planificado, con repuestos reservados de antemano.</dd>
+    <dt>Requerimiento</dt><dd>Ítem que el encargado suma a la lista de compras: un pedido específico o una previsión de demanda.</dd>
+    <dt>Trazabilidad</dt><dd>Historia completa de un repuesto: pedido, recepción, ubicación y uso.</dd>
+  </dl>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap"><span>Planta en orden · Manual de usuario 1.0</span><span>Lautaro Bifano y Sergio Maldonado · TCI S32 · UTN FR La Plata</span></div></footer>
+</body>
+</html>

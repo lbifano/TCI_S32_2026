@@ -14,6 +14,7 @@ Este repo es la **base de operaciones** de tu TCI. Acá la cátedra va a publica
 | — | Sergio Maldonado | maldonado.systems@gmail.com |
 
 Guía de desarrollo y puesta en marcha: [`DESARROLLO.md`](DESARROLLO.md).
+Manual de usuario: [`docs/manual/index.html`](docs/manual/index.html) · [PDF](docs/manual/manual-usuario.pdf).
 
 ---
 
