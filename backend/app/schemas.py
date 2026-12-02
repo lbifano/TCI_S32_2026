@@ -92,6 +92,20 @@ class MovimientoLeer(Leer):
     referencia: str
 
 
+class EventoHistoria(BaseModel):
+    """LB-05: un hecho de la historia del repuesto. `pedido` y `verificacion` no son movimientos de stock."""
+
+    fecha: datetime
+    tipo: str = Field(description="pedido | entrada | verificacion | salida | reserva | liberacion | consumo")
+    cantidad: int | None
+    usuario: str
+    detalle: str
+    referencia: str | None = None
+    pedido_id: int | None = None
+    reparacion_id: int | None = None
+    maquina: str | None = Field(default=None, description="Código de la máquina, si se conoce")
+
+
 # --- Máquinas ------------------------------------------------------------------
 
 

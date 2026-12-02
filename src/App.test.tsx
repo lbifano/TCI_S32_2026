@@ -147,6 +147,24 @@ describe('Planta en orden', () => {
     expect(enviados.filter((call) => call.path === '/incidencias/8/fotos' && call.method === 'POST')).toHaveLength(2)
   })
 
+  it('la ficha muestra la historia integral, incluido un pedido pendiente (LB-05)', async () => {
+    const fecha = new Date().toISOString()
+    rutas['GET /repuestos/1/historia'] = () => [200, [
+      { fecha, tipo: 'pedido', cantidad: 5, usuario: 'Mantenimiento Demo', detalle: 'Pedido de compra #3 (urgente) · estado pendiente', referencia: null, pedido_id: 3, reparacion_id: null, maquina: null },
+      { fecha, tipo: 'salida', cantidad: 1, usuario: 'Mantenimiento Demo', detalle: 'Usado en correctiva #5 · MAQ-F04', referencia: 'reparacion:5', pedido_id: null, reparacion_id: 5, maquina: 'MAQ-F04' },
+    ]]
+    const user = await ingresar()
+
+    await user.click(screen.getAllByRole('button', { name: 'Inventario' })[0])
+    await user.click(screen.getAllByText('Sello mecánico 32 mm')[0])
+    await user.click(await screen.findByRole('button', { name: /ver historial/i }))
+
+    expect(await screen.findByText('Pedido de compra')).toBeInTheDocument()
+    expect(screen.getByText(/estado pendiente · Mantenimiento Demo/)).toBeInTheDocument()
+    expect(screen.getByText(/Usado en correctiva #5 · MAQ-F04/)).toBeInTheDocument()
+    expect(enviados.some((call) => call.path === '/repuestos/1/historia')).toBe(true)
+  })
+
   it('muestra el error del backend cuando el código no existe', async () => {
     const user = await ingresar()
 

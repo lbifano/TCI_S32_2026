@@ -40,6 +40,7 @@ import {
   setToken,
   toIncident,
   toPart,
+  type EventoHistoria,
   type Incident,
   type IncidenciaApi,
   type Maquina,
@@ -62,6 +63,12 @@ const MOVIMIENTO_LABEL: Record<Movimiento['tipo'], string> = {
   reserva: 'Reserva creada',
   liberacion: 'Reserva liberada',
   consumo: 'Preventivo ejecutado',
+}
+
+const HISTORIA_LABEL: Record<EventoHistoria['tipo'], string> = {
+  ...MOVIMIENTO_LABEL,
+  pedido: 'Pedido de compra',
+  verificacion: 'Recepción verificada',
 }
 
 function errorMessage(error: unknown) {
@@ -1069,7 +1076,7 @@ function PartPanel({ part, onClose, onAddStock }: { part: Part | null; onClose: 
   const [entryOpen, setEntryOpen] = useState(false)
   const [quantity, setQuantity] = useState(1)
   const [location, setLocation] = useState('')
-  const [history, setHistory] = useState<Movimiento[] | null>(null)
+  const [history, setHistory] = useState<EventoHistoria[] | null>(null)
   const [historyError, setHistoryError] = useState('')
   const partId = part?.id
 
@@ -1094,7 +1101,7 @@ function PartPanel({ part, onClose, onAddStock }: { part: Part | null; onClose: 
   const toggleHistory = async () => {
     if (history) return setHistory(null)
     try {
-      setHistory(await api.movimientosDeRepuesto(part.id))
+      setHistory(await api.historiaDeRepuesto(part.id))
     } catch (error) {
       setHistoryError(errorMessage(error))
     }
@@ -1139,13 +1146,17 @@ function PartPanel({ part, onClose, onAddStock }: { part: Part | null; onClose: 
             <div className="mt-6">
               <p className="mb-3 flex items-center gap-2 text-[0.64rem] font-bold uppercase tracking-[0.1em] text-slate"><History size={14} /> Trazabilidad</p>
               <ol className="space-y-2">
-                {history.map((movement) => (
-                  <li key={movement.id} className="flex items-baseline justify-between gap-3 rounded-xl bg-cloud/60 px-3 py-2.5 text-xs">
-                    <span><strong className="text-navy">{MOVIMIENTO_LABEL[movement.tipo]}</strong> · {movement.cantidad} u · <span className="font-mono text-slate">{movement.referencia}</span></span>
-                    <time dateTime={movement.fecha} className="shrink-0 font-mono text-[0.65rem] text-slate">{fechaHora(movement.fecha)}</time>
+                {history.map((event, index) => (
+                  <li key={`${event.tipo}-${event.fecha}-${index}`} className="flex items-baseline justify-between gap-3 rounded-xl bg-cloud/60 px-3 py-2.5 text-xs">
+                    <span>
+                      <strong className="text-navy">{HISTORIA_LABEL[event.tipo]}</strong>
+                      {event.cantidad !== null && ` · ${event.cantidad} u`}
+                      <span className="block text-slate">{event.detalle} · {event.usuario}</span>
+                    </span>
+                    <time dateTime={event.fecha} className="shrink-0 font-mono text-[0.65rem] text-slate">{fechaHora(event.fecha)}</time>
                   </li>
                 ))}
-                {history.length === 0 && <li className="text-xs text-slate">Sin movimientos.</li>}
+                {history.length === 0 && <li className="text-xs text-slate">Sin pedidos ni movimientos.</li>}
               </ol>
             </div>
           )}

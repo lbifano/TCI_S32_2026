@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile
 from app.deps import CUALQUIERA, ENCARGADO, STOCK, SUPERVISION, get_servicios
 from app.models import Repuesto, Usuario
 from app.schemas import (
+    EventoHistoria,
     IngresoCrear,
     ItemListaCompras,
     MovimientoLeer,
@@ -43,6 +44,12 @@ def reconocer_repuesto(foto: UploadFile, servicios: Servicios = Depends(get_serv
 @router.get("/repuestos/{repuesto_id}", response_model=RepuestoLeer, dependencies=[CUALQUIERA])
 def obtener_repuesto(repuesto_id: int, servicios: Servicios = Depends(get_servicios)):
     return _repuesto_o_404(servicios.repuestos.obtener(Repuesto, repuesto_id))
+
+
+@router.get("/repuestos/{repuesto_id}/historia", response_model=list[EventoHistoria], dependencies=[CUALQUIERA])
+def historia_integral(repuesto_id: int, servicios: Servicios = Depends(get_servicios)):
+    """RN-06 / LB-05: pedidos (incluso pendientes), recepción, verificación y uso, en orden cronológico."""
+    return servicios.historia_repuesto(repuesto_id)
 
 
 @router.get("/repuestos/{repuesto_id}/movimientos", response_model=list[MovimientoLeer], dependencies=[CUALQUIERA])

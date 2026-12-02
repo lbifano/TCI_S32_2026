@@ -159,6 +159,18 @@ export type NuevoRequerimiento = { repuesto_id: number; cantidad: number; origen
 
 export type LineaRecepcion = { repuesto_id: number; cantidad: number; ubicacion_codigo: string }
 
+export type EventoHistoria = {
+  fecha: string
+  tipo: 'pedido' | 'verificacion' | Movimiento['tipo']
+  cantidad: number | null
+  usuario: string
+  detalle: string
+  referencia: string | null
+  pedido_id: number | null
+  reparacion_id: number | null
+  maquina: string | null
+}
+
 export type Foto = { id: number; tipo_contenido: string; subida_en: string }
 
 export type NuevaIncidencia = { maquina_codigo: string; titulo: string; descripcion: string; prioridad: IncidenciaApi['prioridad'] }
@@ -182,7 +194,7 @@ export const api = {
   repuestos: () => request<RepuestoApi[]>('/repuestos'),
   repuestoPorCodigo: (codigo: string) => request<RepuestoApi>(`/repuestos/codigo/${encodeURIComponent(codigo)}`),
   reconocerRepuesto: (foto: File) => request<RepuestoApi>('/repuestos/reconocer', { method: 'POST', body: fotoForm(foto) }),
-  movimientosDeRepuesto: (id: number) => request<Movimiento[]>(`/repuestos/${id}/movimientos`),
+  historiaDeRepuesto: (id: number) => request<EventoHistoria[]>(`/repuestos/${id}/historia`),
   movimientosRecientes: (limite = 6) => request<Movimiento[]>(`/movimientos?limite=${limite}`),
   ingresarStock: (id: number, cantidad: number, ubicacion_codigo: string) =>
     post<RepuestoApi>(`/repuestos/${id}/ingresos`, { cantidad, ubicacion_codigo }),

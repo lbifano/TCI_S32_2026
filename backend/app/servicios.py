@@ -50,6 +50,7 @@ from app.repositorios import (
 )
 from app.schemas import (
     DelegarRecepcion,
+    EventoHistoria,
     IncidenciaCrear,
     IngresoCrear,
     ItemListaCompras,
@@ -551,6 +552,72 @@ class Servicios:
         self.s.commit()
         self.s.refresh(pedido)
         return pedido
+
+    # --- historia del repuesto (RN-06 / LB-05) ---------------------------------
+
+    def historia_repuesto(self, repuesto_id: int) -> list[EventoHistoria]:
+        """Cuándo se pidió, cuándo se recibió y dónde se usó, en orden cronológico.
+
+        Une las líneas de pedido (también pendientes, que no mueven stock) con los movimientos de stock,
+        resolviendo cada referencia a su pedido, reparación y máquina.
+        """
+        self._repuesto(repuesto_id)
+        nombres: dict[int, str] = {}
+
+        def nombre(usuario_id: int | None) -> str:
+            if usuario_id is None:
+                return "—"
+            if usuario_id not in nombres:
+                usuario = self.usuarios.obtener(Usuario, usuario_id)
+                nombres[usuario_id] = usuario.nombre if usuario else f"usuario {usuario_id}"
+            return nombres[usuario_id]
+
+        def reparacion_y_maquina(reparacion_id: int) -> tuple[int, str | None, str]:
+            reparacion = self.reparaciones.obtener(Reparacion, reparacion_id)
+            maquina = None
+            if reparacion and reparacion.incidencia_id is not None:
+                incidencia = self.incidencias.obtener(Incidencia, reparacion.incidencia_id)
+                encontrada = self.maquinas.obtener(Maquina, incidencia.maquina_id) if incidencia else None
+                maquina = encontrada.codigo if encontrada else None
+            tipo = reparacion.tipo.value if reparacion else "reparación"
+            return reparacion_id, maquina, f"{tipo} #{reparacion_id}"
+
+        eventos: list[EventoHistoria] = []
+        for linea, pedido in self.pedidos.lineas_de_repuesto(repuesto_id):
+            eventos.append(EventoHistoria(
+                fecha=pedido.creado_en, tipo="pedido", cantidad=linea.cantidad, usuario=nombre(pedido.creado_por_id),
+                detalle=f"Pedido de compra #{pedido.id} ({pedido.urgencia.value}) · estado {pedido.estado.value}",
+                pedido_id=pedido.id,
+            ))
+            if pedido.verificado_en is not None:
+                eventos.append(EventoHistoria(
+                    fecha=pedido.verificado_en, tipo="verificacion", cantidad=None,
+                    usuario=nombre(pedido.verificado_por_id),
+                    detalle=f"Recepción del pedido #{pedido.id} verificada", pedido_id=pedido.id,
+                ))
+
+        for movimiento in self.repuestos.movimientos(repuesto_id):
+            evento = EventoHistoria(
+                fecha=movimiento.fecha, tipo=movimiento.tipo.value, cantidad=movimiento.cantidad,
+                usuario=nombre(movimiento.usuario_id), detalle=movimiento.referencia, referencia=movimiento.referencia,
+            )
+            clase, _, valor = movimiento.referencia.partition(":")
+            if clase == "pedido" and valor.isdigit():
+                evento.pedido_id = int(valor)
+                evento.detalle = f"Recibido del pedido de compra #{valor}"
+            elif clase == "reparacion" and valor.isdigit():
+                evento.reparacion_id, evento.maquina, texto = reparacion_y_maquina(int(valor))
+                evento.detalle = f"Usado en {texto}" + (f" · {evento.maquina}" if evento.maquina else "")
+            elif clase == "reserva" and valor.isdigit():
+                reserva = self.reparaciones.obtener(Reserva, int(valor))
+                if reserva:
+                    evento.reparacion_id, evento.maquina, texto = reparacion_y_maquina(reserva.reparacion_id)
+                    accion = {"reserva": "Reservado para", "liberacion": "Reserva liberada de",
+                              "consumo": "Consumido en"}[movimiento.tipo.value]
+                    evento.detalle = f"{accion} {texto}"
+            eventos.append(evento)
+
+        return sorted(eventos, key=lambda e: e.fecha)
 
     # --- lista de compras -------------------------------------------------------
 

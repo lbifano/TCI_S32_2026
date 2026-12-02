@@ -111,6 +111,16 @@ class ReparacionRepo(Repositorio):
 
 
 class PedidoRepo(Repositorio):
+    def lineas_de_repuesto(self, repuesto_id: int) -> list[tuple[LineaPedido, PedidoCompra]]:
+        """Líneas de pedido de un repuesto con su pedido (incluye pedidos pendientes)."""
+        consulta = (
+            select(LineaPedido, PedidoCompra)
+            .join(PedidoCompra, col(PedidoCompra.id) == LineaPedido.pedido_id)
+            .where(LineaPedido.repuesto_id == repuesto_id)
+            .order_by(col(PedidoCompra.creado_en), col(PedidoCompra.id))
+        )
+        return list(self.s.exec(consulta).all())
+
     def lineas(self, pedido_id: int) -> list[LineaPedido]:
         consulta = select(LineaPedido).where(LineaPedido.pedido_id == pedido_id)
         return list(self.s.exec(consulta.order_by(col(LineaPedido.id))))

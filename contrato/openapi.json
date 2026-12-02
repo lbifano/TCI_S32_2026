@@ -374,6 +374,58 @@
         }
       }
     },
+    "/repuestos/{repuesto_id}/historia": {
+      "get": {
+        "tags": [
+          "repuestos"
+        ],
+        "summary": "Historia Integral",
+        "description": "RN-06 / LB-05: pedidos (incluso pendientes), recepción, verificación y uso, en orden cronológico.",
+        "operationId": "historia_integral_repuestos__repuesto_id__historia_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "repuesto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Repuesto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EventoHistoria"
+                  },
+                  "title": "Response Historia Integral Repuestos  Repuesto Id  Historia Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/repuestos/{repuesto_id}/movimientos": {
       "get": {
         "tags": [
@@ -1821,6 +1873,94 @@
           "liberada"
         ],
         "title": "EstadoReserva"
+      },
+      "EventoHistoria": {
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fecha"
+          },
+          "tipo": {
+            "type": "string",
+            "title": "Tipo",
+            "description": "pedido | entrada | verificacion | salida | reserva | liberacion | consumo"
+          },
+          "cantidad": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cantidad"
+          },
+          "usuario": {
+            "type": "string",
+            "title": "Usuario"
+          },
+          "detalle": {
+            "type": "string",
+            "title": "Detalle"
+          },
+          "referencia": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referencia"
+          },
+          "pedido_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pedido Id"
+          },
+          "reparacion_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reparacion Id"
+          },
+          "maquina": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maquina",
+            "description": "Código de la máquina, si se conoce"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fecha",
+          "tipo",
+          "cantidad",
+          "usuario",
+          "detalle"
+        ],
+        "title": "EventoHistoria",
+        "description": "LB-05: un hecho de la historia del repuesto. `pedido` y `verificacion` no son movimientos de stock."
       },
       "FinalizarReparacion": {
         "properties": {
