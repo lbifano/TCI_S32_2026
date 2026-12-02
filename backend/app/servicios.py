@@ -6,10 +6,12 @@ unidad a la vez se serializan; los CHECK de la tabla son la última barrera.
 Las notificaciones se envían después del commit.
 """
 
+import io
 import uuid
 from collections import Counter
 from pathlib import Path
 
+from PIL import Image
 from sqlmodel import Session
 
 from app.config import UPLOAD_DIR
@@ -66,6 +68,8 @@ from app.seguridad import crear_token, verificar_password
 from app.turnos import turno_de
 
 TIPOS_FOTO = {"image/jpeg": ".jpg", "image/png": ".png"}
+FORMATO_PIL = {"image/jpeg": "JPEG", "image/png": "PNG"}
+MAX_FOTO_BYTES = 5 * 1024 * 1024
 
 
 class ErrorDominio(Exception):
@@ -90,6 +94,14 @@ class OperacionInvalida(ErrorDominio):
 
 class CredencialesInvalidas(ErrorDominio):
     status_code = 401
+
+
+class ArchivoInvalido(ErrorDominio):
+    status_code = 422
+
+
+class ArchivoDemasiadoGrande(ErrorDominio):
+    status_code = 413
 
 
 class Servicios:
@@ -249,16 +261,34 @@ class Servicios:
     def agregar_foto(self, incidencia_id: int, contenido: bytes, tipo_contenido: str) -> FotoIncidencia:
         if not self.incidencias.obtener(Incidencia, incidencia_id):
             raise NoEncontrado(f"No existe la incidencia {incidencia_id}")
+        """LB-08: solo agrega la foto (no notifica ni toca la incidencia), así que se puede reintentar.
+
+        El archivo se valida decodificándolo: tiene que ser una imagen JPG o PNG real, del tipo declarado.
+        """
         extension = TIPOS_FOTO.get(tipo_contenido)
         if not extension:
-            raise OperacionInvalida("La foto debe ser JPG o PNG")
+            raise ArchivoInvalido("La foto debe ser JPG o PNG")
+        if len(contenido) > MAX_FOTO_BYTES:
+            raise ArchivoDemasiadoGrande(f"La foto supera el máximo de {MAX_FOTO_BYTES // (1024 * 1024)} MB")
+        try:
+            with Image.open(io.BytesIO(contenido)) as imagen:
+                formato = imagen.format
+                imagen.verify()
+        except Exception as error:
+            raise ArchivoInvalido("El archivo no es una imagen válida") from error
+        if formato != FORMATO_PIL[tipo_contenido]:
+            raise ArchivoInvalido(f"El archivo es {formato or 'desconocido'}, no coincide con {tipo_contenido}")
         carpeta = Path(UPLOAD_DIR)
         carpeta.mkdir(parents=True, exist_ok=True)
         archivo = f"{uuid.uuid4().hex}{extension}"
         (carpeta / archivo).write_bytes(contenido)
         foto = FotoIncidencia(incidencia_id=incidencia_id, archivo=archivo, tipo_contenido=tipo_contenido)
         self.s.add(foto)
-        self.s.commit()
+        try:
+            self.s.commit()
+        except Exception:
+            (carpeta / archivo).unlink(missing_ok=True)
+            raise
         self.s.refresh(foto)
         return foto
 

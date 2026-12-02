@@ -1,6 +1,9 @@
 """Auth, incidencias, pedidos de compra, recepción y trazabilidad (RN-03/04/06/07/08/09)."""
 
+import io
 from datetime import datetime, timezone
+
+from PIL import Image
 
 from app.models import Turno
 from app.turnos import turno_de
@@ -58,14 +61,16 @@ def test_foto_de_incidencia(planta, client, tmp_path, monkeypatch):
     incidencia = client.post("/incidencias", headers=como("operario"),
                              json={"maquina_codigo": "MAQ-1", "titulo": "x", "descripcion": "x"}).json()
 
+    png = io.BytesIO()
+    Image.new("RGB", (8, 8), "red").save(png, "PNG")
     r = client.post(f"/incidencias/{incidencia['id']}/fotos", headers=como("operario"),
-                    files={"foto": ("falla.png", b"\x89PNG datos", "image/png")})
+                    files={"foto": ("falla.png", png.getvalue(), "image/png")})
     assert r.status_code == 201
-    assert client.get(f"/fotos/{r.json()['id']}", headers=como("encargado")).content == b"\x89PNG datos"
+    assert client.get(f"/fotos/{r.json()['id']}", headers=como("encargado")).content == png.getvalue()
 
     r = client.post(f"/incidencias/{incidencia['id']}/fotos", headers=como("operario"),
                     files={"foto": ("x.txt", b"hola", "text/plain")})
-    assert r.status_code == 409
+    assert r.status_code == 422
 
 
 def test_finalizar_correctiva_resuelve_la_incidencia_y_envia_informe(planta, client, correos):

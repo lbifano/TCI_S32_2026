@@ -50,6 +50,7 @@ import {
   type Usuario,
 } from './api'
 import Compras from './Compras'
+import FotosIncidencia from './FotosIncidencia'
 import Login from './Login'
 
 type View = 'dashboard' | 'inventory' | 'incidents' | 'purchases'
@@ -123,6 +124,7 @@ function App() {
   const [scanOpen, setScanOpen] = useState(false)
   const [selectedPartId, setSelectedPartId] = useState<number | null>(null)
   const [toast, setToast] = useState<Toast>(null)
+  const [expandedIncident, setExpandedIncident] = useState<number | null>(null)
 
   useEffect(() => {
     if (!toast) return
@@ -202,17 +204,36 @@ function App() {
     }
   }
 
+  // LB-08: la incidencia y la foto son dos pasos. Si falla la foto, la incidencia ya existe (y se avisó):
+  // se informa el resultado parcial y el adjunto se reintenta desde el reporte, sin volver a crearlo.
   const addIncident = async (data: NuevaIncidencia, photo: File | null) => {
+    let incident
     try {
-      const incident = await api.reportarIncidencia(data)
-      if (photo) await api.subirFoto(incident.id, photo)
-      await refresh()
-      setToast({ title: 'Incidencia reportada', detail: `INC-${incident.id} se notificó al equipo de mantenimiento.` })
-      return true
+      incident = await api.reportarIncidencia(data)
     } catch (error) {
       showError(error)
       return false
     }
+    let photoError: unknown = null
+    if (photo) {
+      try {
+        await api.subirFoto(incident.id, photo)
+      } catch (error) {
+        photoError = error
+      }
+    }
+    await refresh().catch(showError)
+    if (photoError) {
+      setExpandedIncident(incident.id)
+      setToast({
+        title: `INC-${incident.id} creada, pero sin foto`,
+        detail: `${errorMessage(photoError)}. No repitas el reporte: reintentá la foto desde INC-${incident.id}.`,
+        error: true,
+      })
+    } else {
+      setToast({ title: 'Incidencia reportada', detail: `INC-${incident.id} se notificó al equipo de mantenimiento.` })
+    }
+    return true
   }
 
   const startRepair = async (incident: Incident) => {
@@ -252,7 +273,7 @@ function App() {
               <Inventory parts={parts} onSelectPart={setSelectedPartId} onScan={() => setScanOpen(true)} />
             )}
             {view === 'incidents' && (
-              <Incidents incidents={incidents} machines={machines} repairs={openRepairs} onAdd={addIncident} onStartRepair={startRepair} />
+              <Incidents incidents={incidents} machines={machines} repairs={openRepairs} onAdd={addIncident} onStartRepair={startRepair} canAttach={user.rol !== 'gerencia'} expanded={expandedIncident} onToggle={(id) => setExpandedIncident((current) => (current === id ? null : id))} onError={showError} />
             )}
             {view === 'purchases' && (
               <Compras user={user} parts={parts} onChanged={refresh} onError={showError} onNotice={notice} />
@@ -660,12 +681,20 @@ function Incidents({
   repairs,
   onAdd,
   onStartRepair,
+  canAttach,
+  expanded,
+  onToggle,
+  onError,
 }: {
   incidents: Incident[]
   machines: Maquina[]
   repairs: Reparacion[]
   onAdd: (data: NuevaIncidencia, photo: File | null) => Promise<boolean>
   onStartRepair: (incident: Incident) => void
+  canAttach: boolean
+  expanded: number | null
+  onToggle: (id: number) => void
+  onError: (error: unknown) => void
 }) {
   const [machine, setMachine] = useState('')
   const [priority, setPriority] = useState<Incident['priority']>('Media')
@@ -811,6 +840,9 @@ function Incidents({
                   <span className="inline-flex items-center gap-1.5 font-semibold text-navy"><Factory size={13} className="text-teal" />{incident.machine}</span>
                   <span className="inline-flex items-center gap-1.5"><Clock3 size={13} /><time dateTime={incident.reportedAt}>{haceCuanto(incident.reportedAt)}</time></span>
                   <span>Turno {incident.shift.toLowerCase()}</span>
+                  <button type="button" onClick={() => onToggle(incident.id)} aria-expanded={expanded === incident.id} className="inline-flex items-center gap-1 font-bold text-steel hover:text-navy">
+                    <Camera size={13} /> Fotos
+                  </button>
                   {incident.status === 'Abierta' && (
                     <button type="button" onClick={() => onStartRepair(incident)} className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-navy px-3 py-1.5 text-[0.7rem] font-bold text-white transition hover:bg-steel">
                       <Wrench size={13} /> Iniciar reparación
@@ -822,6 +854,7 @@ function Incidents({
                     </span>
                   )}
                 </div>
+                {expanded === incident.id && <FotosIncidencia incidenciaId={incident.id} puedeAdjuntar={canAttach} onError={onError} />}
               </article>
             ))}
           </div>

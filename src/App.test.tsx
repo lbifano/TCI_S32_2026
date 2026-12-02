@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
@@ -102,6 +102,49 @@ describe('Planta en orden', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Uso registrado')
     expect(enviados.find((call) => call.path === '/reparaciones/5/usos')?.body).toEqual({ repuesto_codigo: 'RP-2048', cantidad: 2 })
     await waitFor(() => expect(enviados.filter((call) => call.path === '/repuestos')).toHaveLength(2))
+  })
+
+  it('si falla la foto conserva la incidencia creada y reintenta solo el adjunto (LB-08)', async () => {
+    const fotos: { id: number; tipo_contenido: string; subida_en: string }[] = []
+    let intentos = 0
+    const originales = { ...rutas }
+    onTestFinished(() => {
+      Object.assign(rutas, originales)
+    })
+    let creada: object | null = null
+    rutas['POST /incidencias'] = (body) => {
+      creada = { id: 8, maquina_id: 1, ...(body as object), estado: 'abierta', turno: 'tarde', reportada_en: new Date().toISOString(), reportada_por_id: 3 }
+      return [201, creada]
+    }
+    rutas['GET /incidencias'] = () => [200, creada ? [creada] : []]
+    rutas['POST /incidencias/8/fotos'] = () => {
+      intentos += 1
+      if (intentos === 1) return [422, { detail: 'El archivo no es una imagen válida' }]
+      fotos.push({ id: 1, tipo_contenido: 'image/png', subida_en: new Date().toISOString() })
+      return [201, fotos[0]]
+    }
+    rutas['GET /incidencias/8/fotos'] = () => [200, fotos]
+    rutas['GET /fotos/1'] = () => [200, {}]
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:foto'), revokeObjectURL: vi.fn() }))
+    const foto = new File(['png'], 'falla.png', { type: 'image/png' })
+    const user = await ingresar()
+
+    await user.click(screen.getAllByRole('button', { name: 'Incidencias' })[0])
+    await user.type(screen.getByLabelText(/código de máquina/i), 'MAQ-F04')
+    await user.type(screen.getByLabelText(/qué ocurre/i), 'Pérdida')
+    await user.type(screen.getByLabelText(/detalle/i), 'Gotea')
+    await user.upload(screen.getByLabelText(/adjuntar una foto/i), foto)
+    await user.click(screen.getByRole('button', { name: /reportar incidencia/i }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('INC-8 creada, pero sin foto')
+    expect(screen.getByRole('status')).toHaveTextContent('No repitas el reporte')
+    expect(screen.getByLabelText(/código de máquina/i)).toHaveValue('')
+
+    await user.upload(await screen.findByLabelText('Adjuntar foto a INC-8'), foto)
+
+    expect(await screen.findByAltText('Foto 1 de INC-8')).toBeInTheDocument()
+    expect(enviados.filter((call) => call.method === 'POST' && call.path === '/incidencias')).toHaveLength(1)
+    expect(enviados.filter((call) => call.path === '/incidencias/8/fotos' && call.method === 'POST')).toHaveLength(2)
   })
 
   it('muestra el error del backend cuando el código no existe', async () => {

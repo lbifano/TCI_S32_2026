@@ -65,6 +65,13 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 const post = <T>(path: string, body: unknown) => request<T>(path, { method: 'POST', body: JSON.stringify(body) })
 
+// Descarga autenticada de un archivo (las fotos piden sesión): devuelve una URL local para <img>.
+async function blobUrl(path: string): Promise<string> {
+  const res = await fetch(`/api${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+  if (!res.ok) throw new ApiError(res.status, `Error ${res.status} al descargar el archivo`)
+  return URL.createObjectURL(await res.blob())
+}
+
 // --- Tipos de la API -----------------------------------------------------------
 
 export type Referencia = { id: number; codigo: string; nombre: string }
@@ -152,6 +159,8 @@ export type NuevoRequerimiento = { repuesto_id: number; cantidad: number; origen
 
 export type LineaRecepcion = { repuesto_id: number; cantidad: number; ubicacion_codigo: string }
 
+export type Foto = { id: number; tipo_contenido: string; subida_en: string }
+
 export type NuevaIncidencia = { maquina_codigo: string; titulo: string; descripcion: string; prioridad: IncidenciaApi['prioridad'] }
 
 // --- Endpoints -----------------------------------------------------------------
@@ -181,7 +190,9 @@ export const api = {
   incidencias: () => request<IncidenciaApi[]>('/incidencias'),
   reportarIncidencia: (datos: NuevaIncidencia) => post<IncidenciaApi>('/incidencias', datos),
   subirFoto: (incidenciaId: number, foto: File) =>
-    request<unknown>(`/incidencias/${incidenciaId}/fotos`, { method: 'POST', body: fotoForm(foto) }),
+    request<Foto>(`/incidencias/${incidenciaId}/fotos`, { method: 'POST', body: fotoForm(foto) }),
+  fotos: (incidenciaId: number) => request<Foto[]>(`/incidencias/${incidenciaId}/fotos`),
+  fotoUrl: (fotoId: number) => blobUrl(`/fotos/${fotoId}`),
   reparaciones: () => request<Reparacion[]>('/reparaciones'),
   iniciarReparacion: (incidencia_id: number, descripcion: string) =>
     post<Reparacion>('/reparaciones', { tipo: 'correctiva', incidencia_id, descripcion }),
