@@ -179,14 +179,30 @@ class Servicios:
 
     # --- repuestos y máquinas --------------------------------------------------
 
-    def reconocer_repuesto(self, foto: bytes) -> Repuesto:
-        """Identifica el repuesto leyendo los códigos que aparecen en la foto."""
+    def _codigos_en_foto(self, foto: bytes) -> list[str]:
         try:
             codigos = self.reconocedor.codigos(foto)
         except FotoInvalida as error:
             raise OperacionInvalida(str(error)) from error
         if not codigos:
             raise NoEncontrado("No se reconoció ningún código en la foto. Probá acercando la cámara a la etiqueta.")
+        return codigos
+
+    def reconocer_maquina(self, foto: bytes) -> Maquina:
+        """LB-06: identifica la máquina leyendo su QR / código de barras en una foto.
+
+        Alternativa al escaneo en vivo cuando el navegador no permite la cámara (HTTP sin TLS).
+        """
+        codigos = self._codigos_en_foto(foto)
+        for codigo in codigos:
+            maquina = self.maquinas.por_codigo(codigo)
+            if maquina:
+                return maquina
+        raise NoEncontrado(f"Se leyó {', '.join(codigos)}, pero no corresponde a ninguna máquina registrada")
+
+    def reconocer_repuesto(self, foto: bytes) -> Repuesto:
+        """Identifica el repuesto leyendo los códigos que aparecen en la foto."""
+        codigos = self._codigos_en_foto(foto)
         for codigo in codigos:
             repuesto = self.repuestos.por_codigo(codigo)
             if repuesto:

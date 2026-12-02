@@ -219,6 +219,7 @@ export const api = {
   ingresarStock: (id: number, cantidad: number, ubicacion_codigo: string) =>
     post<RepuestoApi>(`/repuestos/${id}/ingresos`, { cantidad, ubicacion_codigo }),
   maquinas: () => request<Maquina[]>('/maquinas'),
+  reconocerMaquina: (foto: File) => request<Maquina>('/maquinas/reconocer', { method: 'POST', body: fotoForm(foto) }),
   incidencias: () => request<IncidenciaApi[]>('/incidencias'),
   reportarIncidencia: (datos: NuevaIncidencia) => post<IncidenciaApi>('/incidencias', datos),
   subirFoto: (incidenciaId: number, foto: File) =>

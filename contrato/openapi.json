@@ -791,6 +791,53 @@
         }
       }
     },
+    "/maquinas/reconocer": {
+      "post": {
+        "tags": [
+          "máquinas"
+        ],
+        "summary": "Reconocer Maquina",
+        "description": "LB-06: identifica la máquina por el QR / código de barras que aparece en la foto.",
+        "operationId": "reconocer_maquina_maquinas_reconocer_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_reconocer_maquina_maquinas_reconocer_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaquinaLeer"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
     "/incidencias": {
       "get": {
         "tags": [
@@ -1781,6 +1828,20 @@
           "password"
         ],
         "title": "Body_login_auth_login_post"
+      },
+      "Body_reconocer_maquina_maquinas_reconocer_post": {
+        "properties": {
+          "foto": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Foto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "foto"
+        ],
+        "title": "Body_reconocer_maquina_maquinas_reconocer_post"
       },
       "Body_reconocer_repuesto_repuestos_reconocer_post": {
         "properties": {

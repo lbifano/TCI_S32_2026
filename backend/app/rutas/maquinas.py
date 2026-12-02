@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, UploadFile
 
 from app.deps import CUALQUIERA, ENCARGADO, get_servicios
 from app.models import Maquina, Usuario
@@ -20,6 +20,12 @@ def maquina_por_codigo(codigo: str, servicios: Servicios = Depends(get_servicios
     if not maquina:
         raise HTTPException(404, "Máquina no encontrada")
     return maquina
+
+
+@router.post("/maquinas/reconocer", response_model=MaquinaLeer, dependencies=[CUALQUIERA])
+def reconocer_maquina(foto: UploadFile, servicios: Servicios = Depends(get_servicios)):
+    """LB-06: identifica la máquina por el QR / código de barras que aparece en la foto."""
+    return servicios.reconocer_maquina(foto.file.read())
 
 
 @router.post("/maquinas", response_model=MaquinaLeer, status_code=201)

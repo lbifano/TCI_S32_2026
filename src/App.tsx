@@ -52,6 +52,7 @@ import {
   type Usuario,
 } from './api'
 import Compras from './Compras'
+import EscanerMaquina from './EscanerMaquina'
 import Mantenimiento from './Mantenimiento'
 import FotosIncidencia from './FotosIncidencia'
 import Login from './Login'
@@ -770,7 +771,7 @@ function Incidents({
             <div>
               <div className="mb-2 flex items-center justify-between">
                 <label htmlFor="machine" className="form-label">Código de máquina *</label>
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-steel"><QrCode size={14} /> Escaneá o escribí el código</span>
+                <EscanerMaquina onDetect={setMachine} />
               </div>
               <input
                 id="machine"
