@@ -11,10 +11,11 @@ Este repo es la **base de operaciones** de tu TCI. Acá la cátedra va a publica
 | Legajo | Nombre | Email |
 |---|---|---|
 | — | Lautaro Bifano | bifanolautaro@frlp.utn.edu.ar |
-| — | Sergio Maldonado | maldonado.systems@gmail.com |
+| 21352 | Sergio Maldonado | maldonado.systems@gmail.com |
 
 Guía de desarrollo y puesta en marcha: [`DESARROLLO.md`](DESARROLLO.md).
 Manual de usuario: [`docs/manual/index.html`](docs/manual/index.html) · [PDF](docs/manual/manual-usuario.pdf).
+Especificación funcional (casos de uso, máquinas de estado, actividad y secuencia): [`docs/spec/`](docs/spec/) · Arquitectura: [`docs/arquitectura.md`](docs/arquitectura.md).
 
 ---
 
