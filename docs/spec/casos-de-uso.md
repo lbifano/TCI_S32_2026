@@ -92,7 +92,7 @@ El cronograma (sección 6) pide que cada integrante sea **dueño de al menos un 
 
 | Integrante | Casos de uso | Reglas | Otros aportes |
 |---|---|---|---|
-| **Sergio Maldonado** (21352) | CU-10 Reservar repuestos · CU-11 Liberar reserva · CU-12 Ejecutar mantenimiento preventivo | RN-05, RN-10 | Especificación funcional (`docs/spec/`) y documento de arquitectura |
+| **Sergio Maldonado** (21352) | CU-10 Reservar repuestos · CU-11 Liberar reserva · CU-12 Ejecutar mantenimiento preventivo | RN-05, RN-10 | [ADR 0002](../adr/0002-modelo-de-reservas.md) (modelo de reservas), especificación funcional (`docs/spec/`) y documento de arquitectura |
 | **Lautaro Bifano** | CU-01 a CU-09 y CU-13 a CU-16 | RN-01 a RN-04, RN-06 a RN-09 | ADR 0001 (concurrencia), CI, contrato OpenAPI, manual de usuario |
 
 Evidencia del ciclo de reservas: máquina de estados de [Reserva](maquinas-de-estado.md#3-reserva), diagramas [A4](actividad-y-secuencia.md#a4-mantenimiento-preventivo-con-reserva), [S5](actividad-y-secuencia.md#s5-liberar-reserva) y [S6](actividad-y-secuencia.md#s6-finalizar-mantenimiento-preventivo), y los tests `backend/tests/test_rn05_reservas.py` y `test_flujos.py`.
