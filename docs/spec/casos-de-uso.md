@@ -65,26 +65,37 @@ flowchart LR
 
 ## 3. Resumen
 
-| CU | Nombre | Actor principal | Reglas | Endpoint | Alcance |
-|---|---|---|---|---|---|
-| CU-01 | Iniciar sesión | Todos | — | `POST /auth/login` | Núcleo |
-| CU-02 | Reportar incidencia | Operario | RN-09 | `POST /incidencias`, `POST /incidencias/{id}/fotos` | Núcleo |
-| CU-03 | Registrar uso de repuesto en reparación | Mantenimiento | RN-01, RN-02, RN-05, RN-06, RN-09 | `POST /reparaciones/{id}/usos` | Núcleo |
-| CU-04 | Ingresar stock con ubicación | Mantenimiento | RN-08 | `POST /repuestos/{id}/ingresos` | Núcleo |
-| CU-05 | Consultar existencia de un repuesto | Mantenimiento | — | `GET /repuestos?q=`, `GET /repuestos/codigo/{codigo}` | Núcleo |
-| CU-06 | Reconocer repuesto por foto | Mantenimiento | — | `POST /repuestos/reconocer` | Extra |
-| CU-07 | Generar pedido de compra | Mantenimiento | RN-03, RN-04, RN-09 | `POST /pedidos` | +1 (5.º) |
-| CU-08 | Gestionar lista de compras | Encargado | RN-02 | `GET /lista-compras`, `POST /requerimientos` | +1 (5.º) |
-| CU-09 | Recibir compra (cargar, delegar, verificar) | Encargado | RN-06, RN-08 | `POST /pedidos/{id}/recepcion`, `/delegar`, `/verificar` | Núcleo |
-| CU-10 | Reservar repuestos para mantenimiento preventivo | Mantenimiento | RN-05 | `POST /reservas` | +1 (4.º) |
-| CU-11 | Liberar reserva | Encargado | RN-05, RN-09 | `POST /reservas/{id}/liberar` | +1 (4.º) |
-| CU-12 | Ejecutar mantenimiento preventivo / finalizar reparación | Mantenimiento | RN-10, RN-09 | `POST /reparaciones/{id}/finalizar` | +1 (4.º) |
-| CU-13 | Dar de alta una máquina | Encargado | RN-07 | `POST /maquinas` | +1 (5.º) |
-| CU-14 | Dar de alta un repuesto | Encargado | RN-02 | `POST /repuestos` | Soporte |
-| CU-15 | Consultar historia del repuesto | Todos | RN-06 | `GET /repuestos/{id}/historia` | Núcleo |
-| CU-16 | Ver tableros de seguimiento | Encargado, Gerencia | — | `GET /incidencias`, `/reparaciones`, `/movimientos`, `/lista-compras` | Núcleo |
+| CU | Nombre | Actor principal | Reglas | Endpoint | Alcance | Responsable |
+|---|---|---|---|---|---|---|
+| CU-01 | Iniciar sesión | Todos | — | `POST /auth/login` | Núcleo | Lautaro Bifano |
+| CU-02 | Reportar incidencia | Operario | RN-09 | `POST /incidencias`, `POST /incidencias/{id}/fotos` | Núcleo | Lautaro Bifano |
+| CU-03 | Registrar uso de repuesto en reparación | Mantenimiento | RN-01, RN-02, RN-05, RN-06, RN-09 | `POST /reparaciones/{id}/usos` | Núcleo | Lautaro Bifano |
+| CU-04 | Ingresar stock con ubicación | Mantenimiento | RN-08 | `POST /repuestos/{id}/ingresos` | Núcleo | Lautaro Bifano |
+| CU-05 | Consultar existencia de un repuesto | Mantenimiento | — | `GET /repuestos?q=`, `GET /repuestos/codigo/{codigo}` | Núcleo | Lautaro Bifano |
+| CU-06 | Reconocer repuesto por foto | Mantenimiento | — | `POST /repuestos/reconocer` | Extra | Lautaro Bifano |
+| CU-07 | Generar pedido de compra | Mantenimiento | RN-03, RN-04, RN-09 | `POST /pedidos` | +1 (5.º) | Lautaro Bifano |
+| CU-08 | Gestionar lista de compras | Encargado | RN-02 | `GET /lista-compras`, `POST /requerimientos` | +1 (5.º) | Lautaro Bifano |
+| CU-09 | Recibir compra (cargar, delegar, verificar) | Encargado | RN-06, RN-08 | `POST /pedidos/{id}/recepcion`, `/delegar`, `/verificar` | Núcleo | Lautaro Bifano |
+| CU-10 | Reservar repuestos para mantenimiento preventivo | Mantenimiento | RN-05 | `POST /reservas` | +1 (4.º) | Sergio Maldonado |
+| CU-11 | Liberar reserva | Encargado | RN-05, RN-09 | `POST /reservas/{id}/liberar` | +1 (4.º) | Sergio Maldonado |
+| CU-12 | Ejecutar mantenimiento preventivo / finalizar reparación | Mantenimiento | RN-10, RN-09 | `POST /reparaciones/{id}/finalizar` | +1 (4.º) | Sergio Maldonado |
+| CU-13 | Dar de alta una máquina | Encargado | RN-07 | `POST /maquinas` | +1 (5.º) | Lautaro Bifano |
+| CU-14 | Dar de alta un repuesto | Encargado | RN-02 | `POST /repuestos` | Soporte | Lautaro Bifano |
+| CU-15 | Consultar historia del repuesto | Todos | RN-06 | `GET /repuestos/{id}/historia` | Núcleo | Lautaro Bifano |
+| CU-16 | Ver tableros de seguimiento | Encargado, Gerencia | — | `GET /incidencias`, `/reparaciones`, `/movimientos`, `/lista-compras` | Núcleo | Lautaro Bifano |
 
 **Alcance** según el cronograma (sección 5): *Núcleo* es lo obligatorio para cualquier equipo; *+1 (4.º)* y *+1 (5.º)* son lo que se suma por equipos más grandes. El sistema cubre todo.
+
+### Responsables
+
+El cronograma (sección 6) pide que cada integrante sea **dueño de al menos un caso de uso de punta a punta**, desde la especificación hasta el test, y que revise PRs de sus compañeros.
+
+| Integrante | Casos de uso | Reglas | Otros aportes |
+|---|---|---|---|
+| **Sergio Maldonado** (21352) | CU-10 Reservar repuestos · CU-11 Liberar reserva · CU-12 Ejecutar mantenimiento preventivo | RN-05, RN-10 | [ADR 0002](../adr/0002-modelo-de-reservas.md) (modelo de reservas), especificación funcional (`docs/spec/`) y documento de arquitectura |
+| **Lautaro Bifano** | CU-01 a CU-09 y CU-13 a CU-16 | RN-01 a RN-04, RN-06 a RN-09 | ADR 0001 (concurrencia), CI, contrato OpenAPI, manual de usuario |
+
+Evidencia del ciclo de reservas: máquina de estados de [Reserva](maquinas-de-estado.md#3-reserva), diagramas [A4](actividad-y-secuencia.md#a4-mantenimiento-preventivo-con-reserva), [S5](actividad-y-secuencia.md#s5-liberar-reserva) y [S6](actividad-y-secuencia.md#s6-finalizar-mantenimiento-preventivo), y los tests `backend/tests/test_rn05_reservas.py` y `test_flujos.py`.
 
 ---
 
