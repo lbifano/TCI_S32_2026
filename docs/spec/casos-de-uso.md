@@ -28,61 +28,65 @@ flowchart LR
     MA([Empleado de<br/>mantenimiento])
     EN([Encargado])
     GE([Gerencia])
-    MAIL[(Servidor de<br/>correo)]
+    EN -. hereda .-> MA
 
     subgraph S[Sistema Planta en orden]
+        direction TB
         CU01((CU-01 Iniciar sesión))
         CU02((CU-02 Reportar incidencia))
-        CU03((CU-03 Registrar uso<br/>de repuesto))
-        CU04((CU-04 Ingresar stock<br/>con ubicación))
         CU05((CU-05 Consultar<br/>existencia))
         CU06((CU-06 Reconocer<br/>repuesto por foto))
+        CU15((CU-15 Consultar historia<br/>del repuesto))
+        CU03((CU-03 Registrar uso<br/>de repuesto))
         CU07((CU-07 Generar<br/>pedido de compra))
+        CU04((CU-04 Ingresar stock<br/>con ubicación))
+        CU10((CU-10 Reservar repuestos))
+        CU12((CU-12 Ejecutar mant.<br/>preventivo))
         CU08((CU-08 Gestionar<br/>lista de compras))
         CU09((CU-09 Recibir compra))
-        CU10((CU-10 Reservar repuestos))
         CU11((CU-11 Liberar reserva))
-        CU12((CU-12 Ejecutar mant.<br/>preventivo))
         CU13((CU-13 Alta de máquina))
         CU14((CU-14 Alta de repuesto))
-        CU15((CU-15 Consultar historia<br/>del repuesto))
         CU16((CU-16 Ver tableros))
     end
+
+    MAIL[(Servidor de<br/>correo)]
 
     OP --- CU01 & CU02 & CU05
     MA --- CU01 & CU02 & CU03 & CU04 & CU05 & CU06 & CU07 & CU10 & CU12 & CU15
     EN --- CU08 & CU09 & CU11 & CU13 & CU14 & CU16
-    GE --- CU01 & CU16 & CU15
-    CU02 & CU03 & CU07 & CU11 & CU12 -.notifica.-> MAIL
-
+    GE --- CU01 & CU15 & CU16
     CU07 -. extiende .-> CU03
     CU06 -. extiende .-> CU05
+    CU02 & CU03 & CU07 & CU11 & CU12 -. notifica .-> MAIL
 ```
 
-> El encargado hereda los casos de uso del empleado de mantenimiento; para que el diagrama se lea, solo se dibujan sus asociaciones propias. **CU-07 extiende CU-03**: cuando no hay stock disponible, desde el registro de uso se puede generar un pedido de compra (RN-03).
+> El encargado hereda los casos de uso del empleado de mantenimiento (flecha *hereda*); para que el diagrama se lea, solo se dibujan sus asociaciones propias. **CU-07 extiende CU-03**: cuando no hay stock disponible, desde el registro de uso se puede generar un pedido de compra (RN-03).
 
 ---
 
 ## 3. Resumen
 
-| CU | Nombre | Actor principal | Reglas | Endpoint | Alcance |
-|---|---|---|---|---|---|
-| CU-01 | Iniciar sesión | Todos | — | `POST /auth/login` | Núcleo |
-| CU-02 | Reportar incidencia | Operario | RN-09 | `POST /incidencias`, `POST /incidencias/{id}/fotos` | Núcleo |
-| CU-03 | Registrar uso de repuesto en reparación | Mantenimiento | RN-01, RN-02, RN-05, RN-06, RN-09 | `POST /reparaciones/{id}/usos` | Núcleo |
-| CU-04 | Ingresar stock con ubicación | Mantenimiento | RN-08 | `POST /repuestos/{id}/ingresos` | Núcleo |
-| CU-05 | Consultar existencia de un repuesto | Mantenimiento | — | `GET /repuestos?q=`, `GET /repuestos/codigo/{codigo}` | Núcleo |
-| CU-06 | Reconocer repuesto por foto | Mantenimiento | — | `POST /repuestos/reconocer` | Extra |
-| CU-07 | Generar pedido de compra | Mantenimiento | RN-03, RN-04, RN-09 | `POST /pedidos` | +1 (5.º) |
-| CU-08 | Gestionar lista de compras | Encargado | RN-02 | `GET /lista-compras`, `POST /requerimientos` | +1 (5.º) |
-| CU-09 | Recibir compra (cargar, delegar, verificar) | Encargado | RN-06, RN-08 | `POST /pedidos/{id}/recepcion`, `/delegar`, `/verificar` | Núcleo |
-| CU-10 | Reservar repuestos para mantenimiento preventivo | Mantenimiento | RN-05 | `POST /reservas` | +1 (4.º) |
-| CU-11 | Liberar reserva | Encargado | RN-05, RN-09 | `POST /reservas/{id}/liberar` | +1 (4.º) |
-| CU-12 | Ejecutar mantenimiento preventivo / finalizar reparación | Mantenimiento | RN-10, RN-09 | `POST /reparaciones/{id}/finalizar` | +1 (4.º) |
-| CU-13 | Dar de alta una máquina | Encargado | RN-07 | `POST /maquinas` | +1 (5.º) |
-| CU-14 | Dar de alta un repuesto | Encargado | RN-02 | `POST /repuestos` | Soporte |
-| CU-15 | Consultar historia del repuesto | Todos | RN-06 | `GET /repuestos/{id}/historia` | Núcleo |
-| CU-16 | Ver tableros de seguimiento | Encargado, Gerencia | — | `GET /incidencias`, `/reparaciones`, `/movimientos`, `/lista-compras` | Núcleo |
+| CU | Nombre | Actor principal | Reglas | Endpoint | Alcance | Responsable |
+|---|---|---|---|---|---|---|
+| CU-01 | Iniciar sesión | Todos | — | `POST /auth/login` | Núcleo | Equipo |
+| CU-02 | Reportar incidencia | Operario | RN-09 | `POST /incidencias`, `POST /incidencias/{id}/fotos` | Núcleo | Lautaro Bifano |
+| CU-03 | Registrar uso de repuesto en reparación | Mantenimiento | RN-01, RN-02, RN-05, RN-06, RN-09 | `POST /reparaciones/{id}/usos` | Núcleo | Equipo |
+| CU-04 | Ingresar stock con ubicación | Mantenimiento | RN-08 | `POST /repuestos/{id}/ingresos` | Núcleo | Equipo |
+| CU-05 | Consultar existencia de un repuesto | Mantenimiento | — | `GET /repuestos?q=`, `GET /repuestos/codigo/{codigo}` | Núcleo | Equipo |
+| CU-06 | Reconocer repuesto por foto | Mantenimiento | — | `POST /repuestos/reconocer` | Extra | Lautaro Bifano |
+| CU-07 | Generar pedido de compra | Mantenimiento | RN-03, RN-04, RN-09 | `POST /pedidos` | +1 (5.º) | Equipo |
+| CU-08 | Gestionar lista de compras | Encargado | RN-02 | `GET /lista-compras`, `POST /requerimientos` | +1 (5.º) | Equipo |
+| CU-09 | Recibir compra (cargar, delegar, verificar) | Encargado | RN-06, RN-08 | `POST /pedidos/{id}/recepcion`, `/delegar`, `/verificar` | Núcleo | Equipo |
+| CU-10 | Reservar repuestos para mantenimiento preventivo | Mantenimiento | RN-05 | `POST /reservas` | +1 (4.º) | Sergio Maldonado |
+| CU-11 | Liberar reserva | Encargado | RN-05, RN-09 | `POST /reservas/{id}/liberar` | +1 (4.º) | Sergio Maldonado |
+| CU-12 | Ejecutar mantenimiento preventivo / finalizar reparación | Mantenimiento | RN-10, RN-09 | `POST /reparaciones/{id}/finalizar` | +1 (4.º) | Sergio Maldonado |
+| CU-13 | Dar de alta una máquina | Encargado | RN-07 | `POST /maquinas` | +1 (5.º) | Equipo |
+| CU-14 | Dar de alta un repuesto | Encargado | RN-02 | `POST /repuestos` | Soporte | Equipo |
+| CU-15 | Consultar historia del repuesto | Todos | RN-06 | `GET /repuestos/{id}/historia` | Núcleo | Lautaro Bifano |
+| CU-16 | Ver tableros de seguimiento | Encargado, Gerencia | — | `GET /incidencias`, `/reparaciones`, `/movimientos`, `/lista-compras` | Núcleo | Equipo |
+
+**Responsable**: cada integrante es dueño de un grupo de casos de uso de punta a punta, desde la especificación hasta el test (cronograma, sección 5). Los marcados *Equipo* se construyeron entre los dos.
 
 **Alcance** según el cronograma (sección 5): *Núcleo* es lo obligatorio para cualquier equipo; *+1 (4.º)* y *+1 (5.º)* son lo que se suma por equipos más grandes. El sistema cubre todo.
 
