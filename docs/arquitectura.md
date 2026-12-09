@@ -318,6 +318,7 @@ flowchart LR
 | Bloqueo pesimista y `CHECK` para el stock | Solo `CHECK`, versionado optimista | [ADR 0001](adr/0001-concurrencia-del-stock.md) |
 | Arquitectura en capas con servicio transaccional | Lógica en las rutas | [§4](#4-backend-capas) |
 | Puertos y adaptadores para correo y reconocimiento | Llamar a SMTP o a la librería desde el servicio | [§5](#5-puertos-y-adaptadores) |
+| Reconocimiento por código impreso; escaneo en vivo de máquina con alternativa por foto | Modelo de visión por apariencia, API de visión externa, decodificar solo en el navegador | [ADR 0002](adr/0002-reconocimiento-por-codigo-impreso.md) |
 | Contrato primero (OpenAPI + Prism) | Integrar al final | [`DESARROLLO.md`](../DESARROLLO.md) |
 | Recepción total y exacta, sin parciales | Recepción parcial con saldo pendiente | [Máquinas de estado §4](spec/maquinas-de-estado.md#4-pedido-de-compra) |
 | Turno derivado de la hora del reporte | Turno cargado por el usuario | Decisión de cátedra 4 · `turnos.py` |

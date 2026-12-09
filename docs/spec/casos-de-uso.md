@@ -117,7 +117,7 @@ Formato: precondiciones, flujo principal, flujos alternativos (A) y de excepció
   4. El sistema registra la incidencia en estado `abierta`, con el **turno** derivado de la hora del reporte.
   5. El operario adjunta una o más **fotos** desde el celular.
   6. El sistema notifica por correo a mantenimiento y a los encargados (RN-09).
-- **A1 – Sin cámara o código ilegible:** el operario tipea el código, o sube una foto de la etiqueta (`POST /maquinas/reconocer`).
+- **A1 – Sin cámara o código ilegible:** el operario tipea el código, o sube una foto de la etiqueta (`POST /maquinas/reconocer`). Decisión y alternativas en el [ADR 0002](../adr/0002-reconocimiento-por-codigo-impreso.md).
 - **E1 – Máquina inexistente:** `404`; no se crea la incidencia.
 - **E2 – Foto inválida** (no es JPG o PNG, supera 5 MB o no es una imagen): `422`, o `413` si es demasiado grande. La incidencia **ya quedó creada**, así que solo se reintenta el adjunto.
 - **Postcondición:** incidencia `abierta` visible en el tablero.
@@ -160,7 +160,7 @@ Formato: precondiciones, flujo principal, flujos alternativos (A) y de excepció
 - **Actor:** empleado de mantenimiento.
 - **Flujo principal:**
   1. El empleado saca una foto del repuesto o de su envase.
-  2. El sistema lee los códigos QR o de barras que aparecen en la imagen (puerto `Reconocedor`, adaptador zxing-cpp).
+  2. El sistema lee los códigos QR o de barras que aparecen en la imagen (puerto `Reconocedor`, adaptador zxing-cpp; ver [ADR 0002](../adr/0002-reconocimiento-por-codigo-impreso.md)).
   3. El sistema muestra la ficha del repuesto, como en CU-05.
 - **E1 – No se lee ningún código:** `404` con una sugerencia ("acercá la cámara a la etiqueta").
 - **E2 – El código no corresponde a ningún repuesto:** `404` indicando qué código se leyó.
