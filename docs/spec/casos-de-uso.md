@@ -86,9 +86,20 @@ flowchart LR
 | CU-15 | Consultar historia del repuesto | Todos | RN-06 | `GET /repuestos/{id}/historia` | Núcleo | Lautaro Bifano |
 | CU-16 | Ver tableros de seguimiento | Encargado, Gerencia | — | `GET /incidencias`, `/reparaciones`, `/movimientos`, `/lista-compras` | Núcleo | Equipo |
 
-**Responsable**: cada integrante es dueño de un grupo de casos de uso de punta a punta, desde la especificación hasta el test (cronograma, sección 5). Los marcados *Equipo* se construyeron entre los dos.
+**Responsable**: cada integrante es dueño de un grupo de casos de uso de punta a punta, desde la especificación hasta el test (cronograma, sección 6). Los marcados *Equipo* se construyeron entre los dos.
 
 **Alcance** según el cronograma (sección 5): *Núcleo* es lo obligatorio para cualquier equipo; *+1 (4.º)* y *+1 (5.º)* son lo que se suma por equipos más grandes. El sistema cubre todo.
+
+### Responsables
+
+El cronograma (sección 6) pide que cada integrante sea **dueño de al menos un caso de uso de punta a punta**, desde la especificación hasta el test, y que revise PRs de sus compañeros.
+
+| Integrante | Casos de uso | Reglas | Otros aportes |
+|---|---|---|---|
+| **Sergio Maldonado** (21352) | CU-10 Reservar repuestos · CU-11 Liberar reserva · CU-12 Ejecutar mantenimiento preventivo | RN-05, RN-10 | [ADR 0003](../adr/0003-modelo-de-reservas.md) (modelo de reservas), especificación funcional (`docs/spec/`) y documento de arquitectura |
+| **Lautaro Bifano** | CU-02 Reportar incidencia · CU-06 Reconocer repuesto por foto · CU-15 Consultar historia del repuesto | RN-06, RN-09 | ADR 0001 (concurrencia), [ADR 0002](../adr/0002-reconocimiento-por-codigo-impreso.md) (reconocimiento), CI, contrato OpenAPI, manual de usuario |
+
+Evidencia del ciclo de reservas: máquina de estados de [Reserva](maquinas-de-estado.md#3-reserva), diagramas [A4](actividad-y-secuencia.md#a4-mantenimiento-preventivo-con-reserva), [S5](actividad-y-secuencia.md#s5-liberar-reserva) y [S6](actividad-y-secuencia.md#s6-finalizar-mantenimiento-preventivo), y los tests `backend/tests/test_rn05_reservas.py` y `test_flujos.py`.
 
 ---
 
