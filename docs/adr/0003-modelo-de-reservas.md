@@ -1,4 +1,4 @@
-# ADR 0002 — Modelo de reservas para el mantenimiento preventivo
+# ADR 0003 — Modelo de reservas para el mantenimiento preventivo
 
 - **Estado:** aceptada
 - **Fecha:** 2026-12-04

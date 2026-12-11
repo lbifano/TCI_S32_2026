@@ -28,38 +28,40 @@ flowchart LR
     MA([Empleado de<br/>mantenimiento])
     EN([Encargado])
     GE([Gerencia])
-    MAIL[(Servidor de<br/>correo)]
+    EN -. hereda .-> MA
 
     subgraph S[Sistema Planta en orden]
+        direction TB
         CU01((CU-01 Iniciar sesión))
         CU02((CU-02 Reportar incidencia))
-        CU03((CU-03 Registrar uso<br/>de repuesto))
-        CU04((CU-04 Ingresar stock<br/>con ubicación))
         CU05((CU-05 Consultar<br/>existencia))
         CU06((CU-06 Reconocer<br/>repuesto por foto))
+        CU15((CU-15 Consultar historia<br/>del repuesto))
+        CU03((CU-03 Registrar uso<br/>de repuesto))
         CU07((CU-07 Generar<br/>pedido de compra))
+        CU04((CU-04 Ingresar stock<br/>con ubicación))
+        CU10((CU-10 Reservar repuestos))
+        CU12((CU-12 Ejecutar mant.<br/>preventivo))
         CU08((CU-08 Gestionar<br/>lista de compras))
         CU09((CU-09 Recibir compra))
-        CU10((CU-10 Reservar repuestos))
         CU11((CU-11 Liberar reserva))
-        CU12((CU-12 Ejecutar mant.<br/>preventivo))
         CU13((CU-13 Alta de máquina))
         CU14((CU-14 Alta de repuesto))
-        CU15((CU-15 Consultar historia<br/>del repuesto))
         CU16((CU-16 Ver tableros))
     end
+
+    MAIL[(Servidor de<br/>correo)]
 
     OP --- CU01 & CU02 & CU05
     MA --- CU01 & CU02 & CU03 & CU04 & CU05 & CU06 & CU07 & CU10 & CU12 & CU15
     EN --- CU08 & CU09 & CU11 & CU13 & CU14 & CU16
-    GE --- CU01 & CU16 & CU15
-    CU02 & CU03 & CU07 & CU11 & CU12 -.notifica.-> MAIL
-
+    GE --- CU01 & CU15 & CU16
     CU07 -. extiende .-> CU03
     CU06 -. extiende .-> CU05
+    CU02 & CU03 & CU07 & CU11 & CU12 -. notifica .-> MAIL
 ```
 
-> El encargado hereda los casos de uso del empleado de mantenimiento; para que el diagrama se lea, solo se dibujan sus asociaciones propias. **CU-07 extiende CU-03**: cuando no hay stock disponible, desde el registro de uso se puede generar un pedido de compra (RN-03).
+> El encargado hereda los casos de uso del empleado de mantenimiento (flecha *hereda*); para que el diagrama se lea, solo se dibujan sus asociaciones propias. **CU-07 extiende CU-03**: cuando no hay stock disponible, desde el registro de uso se puede generar un pedido de compra (RN-03).
 
 ---
 
@@ -67,22 +69,24 @@ flowchart LR
 
 | CU | Nombre | Actor principal | Reglas | Endpoint | Alcance | Responsable |
 |---|---|---|---|---|---|---|
-| CU-01 | Iniciar sesión | Todos | — | `POST /auth/login` | Núcleo | Lautaro Bifano |
+| CU-01 | Iniciar sesión | Todos | — | `POST /auth/login` | Núcleo | Equipo |
 | CU-02 | Reportar incidencia | Operario | RN-09 | `POST /incidencias`, `POST /incidencias/{id}/fotos` | Núcleo | Lautaro Bifano |
-| CU-03 | Registrar uso de repuesto en reparación | Mantenimiento | RN-01, RN-02, RN-05, RN-06, RN-09 | `POST /reparaciones/{id}/usos` | Núcleo | Lautaro Bifano |
-| CU-04 | Ingresar stock con ubicación | Mantenimiento | RN-08 | `POST /repuestos/{id}/ingresos` | Núcleo | Lautaro Bifano |
-| CU-05 | Consultar existencia de un repuesto | Mantenimiento | — | `GET /repuestos?q=`, `GET /repuestos/codigo/{codigo}` | Núcleo | Lautaro Bifano |
+| CU-03 | Registrar uso de repuesto en reparación | Mantenimiento | RN-01, RN-02, RN-05, RN-06, RN-09 | `POST /reparaciones/{id}/usos` | Núcleo | Equipo |
+| CU-04 | Ingresar stock con ubicación | Mantenimiento | RN-08 | `POST /repuestos/{id}/ingresos` | Núcleo | Equipo |
+| CU-05 | Consultar existencia de un repuesto | Mantenimiento | — | `GET /repuestos?q=`, `GET /repuestos/codigo/{codigo}` | Núcleo | Equipo |
 | CU-06 | Reconocer repuesto por foto | Mantenimiento | — | `POST /repuestos/reconocer` | Extra | Lautaro Bifano |
-| CU-07 | Generar pedido de compra | Mantenimiento | RN-03, RN-04, RN-09 | `POST /pedidos` | +1 (5.º) | Lautaro Bifano |
-| CU-08 | Gestionar lista de compras | Encargado | RN-02 | `GET /lista-compras`, `POST /requerimientos` | +1 (5.º) | Lautaro Bifano |
-| CU-09 | Recibir compra (cargar, delegar, verificar) | Encargado | RN-06, RN-08 | `POST /pedidos/{id}/recepcion`, `/delegar`, `/verificar` | Núcleo | Lautaro Bifano |
+| CU-07 | Generar pedido de compra | Mantenimiento | RN-03, RN-04, RN-09 | `POST /pedidos` | +1 (5.º) | Equipo |
+| CU-08 | Gestionar lista de compras | Encargado | RN-02 | `GET /lista-compras`, `POST /requerimientos` | +1 (5.º) | Equipo |
+| CU-09 | Recibir compra (cargar, delegar, verificar) | Encargado | RN-06, RN-08 | `POST /pedidos/{id}/recepcion`, `/delegar`, `/verificar` | Núcleo | Equipo |
 | CU-10 | Reservar repuestos para mantenimiento preventivo | Mantenimiento | RN-05 | `POST /reservas` | +1 (4.º) | Sergio Maldonado |
 | CU-11 | Liberar reserva | Encargado | RN-05, RN-09 | `POST /reservas/{id}/liberar` | +1 (4.º) | Sergio Maldonado |
 | CU-12 | Ejecutar mantenimiento preventivo / finalizar reparación | Mantenimiento | RN-10, RN-09 | `POST /reparaciones/{id}/finalizar` | +1 (4.º) | Sergio Maldonado |
-| CU-13 | Dar de alta una máquina | Encargado | RN-07 | `POST /maquinas` | +1 (5.º) | Lautaro Bifano |
-| CU-14 | Dar de alta un repuesto | Encargado | RN-02 | `POST /repuestos` | Soporte | Lautaro Bifano |
+| CU-13 | Dar de alta una máquina | Encargado | RN-07 | `POST /maquinas` | +1 (5.º) | Equipo |
+| CU-14 | Dar de alta un repuesto | Encargado | RN-02 | `POST /repuestos` | Soporte | Equipo |
 | CU-15 | Consultar historia del repuesto | Todos | RN-06 | `GET /repuestos/{id}/historia` | Núcleo | Lautaro Bifano |
-| CU-16 | Ver tableros de seguimiento | Encargado, Gerencia | — | `GET /incidencias`, `/reparaciones`, `/movimientos`, `/lista-compras` | Núcleo | Lautaro Bifano |
+| CU-16 | Ver tableros de seguimiento | Encargado, Gerencia | — | `GET /incidencias`, `/reparaciones`, `/movimientos`, `/lista-compras` | Núcleo | Equipo |
+
+**Responsable**: cada integrante es dueño de un grupo de casos de uso de punta a punta, desde la especificación hasta el test (cronograma, sección 6). Los marcados *Equipo* se construyeron entre los dos.
 
 **Alcance** según el cronograma (sección 5): *Núcleo* es lo obligatorio para cualquier equipo; *+1 (4.º)* y *+1 (5.º)* son lo que se suma por equipos más grandes. El sistema cubre todo.
 
@@ -92,8 +96,10 @@ El cronograma (sección 6) pide que cada integrante sea **dueño de al menos un 
 
 | Integrante | Casos de uso | Reglas | Otros aportes |
 |---|---|---|---|
-| **Sergio Maldonado** (21352) | CU-10 Reservar repuestos · CU-11 Liberar reserva · CU-12 Ejecutar mantenimiento preventivo | RN-05, RN-10 | [ADR 0002](../adr/0002-modelo-de-reservas.md) (modelo de reservas), especificación funcional (`docs/spec/`) y documento de arquitectura |
-| **Lautaro Bifano** | CU-01 a CU-09 y CU-13 a CU-16 | RN-01 a RN-04, RN-06 a RN-09 | ADR 0001 (concurrencia), CI, contrato OpenAPI, manual de usuario |
+| **Sergio Maldonado** (21352) | CU-10 Reservar repuestos · CU-11 Liberar reserva · CU-12 Ejecutar mantenimiento preventivo | RN-05, RN-10 | [ADR 0003](../adr/0003-modelo-de-reservas.md) (modelo de reservas), especificación funcional (`docs/spec/`) y documento de arquitectura |
+| **Lautaro Bifano** | CU-02 Reportar incidencia · CU-06 Reconocer repuesto por foto · CU-15 Consultar historia del repuesto | RN-06, RN-09 | ADR 0001 (concurrencia), [ADR 0002](../adr/0002-reconocimiento-por-codigo-impreso.md) (reconocimiento), CI, contrato OpenAPI, manual de usuario |
+
+Los casos marcados *Equipo* en la tabla de arriba se construyeron entre los dos.
 
 Evidencia del ciclo de reservas: máquina de estados de [Reserva](maquinas-de-estado.md#3-reserva), diagramas [A4](actividad-y-secuencia.md#a4-mantenimiento-preventivo-con-reserva), [S5](actividad-y-secuencia.md#s5-liberar-reserva) y [S6](actividad-y-secuencia.md#s6-finalizar-mantenimiento-preventivo), y los tests `backend/tests/test_rn05_reservas.py` y `test_flujos.py`.
 
@@ -124,7 +130,7 @@ Formato: precondiciones, flujo principal, flujos alternativos (A) y de excepció
   4. El sistema registra la incidencia en estado `abierta`, con el **turno** derivado de la hora del reporte.
   5. El operario adjunta una o más **fotos** desde el celular.
   6. El sistema notifica por correo a mantenimiento y a los encargados (RN-09).
-- **A1 – Sin cámara o código ilegible:** el operario tipea el código, o sube una foto de la etiqueta (`POST /maquinas/reconocer`).
+- **A1 – Sin cámara o código ilegible:** el operario tipea el código, o sube una foto de la etiqueta (`POST /maquinas/reconocer`). Decisión y alternativas en el [ADR 0002](../adr/0002-reconocimiento-por-codigo-impreso.md).
 - **E1 – Máquina inexistente:** `404`; no se crea la incidencia.
 - **E2 – Foto inválida** (no es JPG o PNG, supera 5 MB o no es una imagen): `422`, o `413` si es demasiado grande. La incidencia **ya quedó creada**, así que solo se reintenta el adjunto.
 - **Postcondición:** incidencia `abierta` visible en el tablero.
@@ -167,7 +173,7 @@ Formato: precondiciones, flujo principal, flujos alternativos (A) y de excepció
 - **Actor:** empleado de mantenimiento.
 - **Flujo principal:**
   1. El empleado saca una foto del repuesto o de su envase.
-  2. El sistema lee los códigos QR o de barras que aparecen en la imagen (puerto `Reconocedor`, adaptador zxing-cpp).
+  2. El sistema lee los códigos QR o de barras que aparecen en la imagen (puerto `Reconocedor`, adaptador zxing-cpp; ver [ADR 0002](../adr/0002-reconocimiento-por-codigo-impreso.md)).
   3. El sistema muestra la ficha del repuesto, como en CU-05.
 - **E1 – No se lee ningún código:** `404` con una sugerencia ("acercá la cámara a la etiqueta").
 - **E2 – El código no corresponde a ningún repuesto:** `404` indicando qué código se leyó.

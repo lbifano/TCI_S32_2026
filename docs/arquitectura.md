@@ -17,7 +17,7 @@ Este documento describe cómo está construido el sistema y **por qué**. Las de
 | **Seguridad**: autenticación y autorización por rol | JWT, `requiere_rol` por endpoint, chequeos de negocio en el servicio ([§7](#7-seguridad)). |
 | **Portabilidad**: entorno reproducible | `docker compose up` levanta todo. CI sobre base vacía ([§8](#8-despliegue)). |
 | **Respuestas rápidas** | Bloqueo por fila (no por tabla), índices en las claves foráneas más consultadas y búsqueda de repuestos en una sola consulta. |
-| **Consistencia del stock** (RN-01, RN-05, RN-10) | `SELECT … FOR UPDATE` y `CHECK` en la base ([ADR 0001](adr/0001-concurrencia-del-stock.md), [ADR 0002](adr/0002-modelo-de-reservas.md)). |
+| **Consistencia del stock** (RN-01, RN-05, RN-10) | `SELECT … FOR UPDATE` y `CHECK` en la base ([ADR 0001](adr/0001-concurrencia-del-stock.md), [ADR 0003](adr/0003-modelo-de-reservas.md)). |
 | **Producto que crece** | Contrato OpenAPI versionado, servicios sin dependencias de infraestructura y adaptadores intercambiables. |
 
 ---
@@ -316,9 +316,10 @@ flowchart LR
 | Decisión | Alternativas | Dónde |
 |---|---|---|
 | Bloqueo pesimista y `CHECK` para el stock | Solo `CHECK`, versionado optimista | [ADR 0001](adr/0001-concurrencia-del-stock.md) |
-| Reserva como contador `stock_reservado` más entidad `Reserva`, consumida al finalizar el preventivo | Mover unidades a una ubicación "reservado", sumar reservas activas en cada consulta | [ADR 0002](adr/0002-modelo-de-reservas.md) |
+| Reserva como contador `stock_reservado` más entidad `Reserva`, consumida al finalizar el preventivo | Mover unidades a una ubicación "reservado", sumar reservas activas en cada consulta | [ADR 0003](adr/0003-modelo-de-reservas.md) |
 | Arquitectura en capas con servicio transaccional | Lógica en las rutas | [§4](#4-backend-capas) |
 | Puertos y adaptadores para correo y reconocimiento | Llamar a SMTP o a la librería desde el servicio | [§5](#5-puertos-y-adaptadores) |
+| Reconocimiento por código impreso; escaneo en vivo de máquina con alternativa por foto | Modelo de visión por apariencia, API de visión externa, decodificar solo en el navegador | [ADR 0002](adr/0002-reconocimiento-por-codigo-impreso.md) |
 | Contrato primero (OpenAPI + Prism) | Integrar al final | [`DESARROLLO.md`](../DESARROLLO.md) |
 | Recepción total y exacta, sin parciales | Recepción parcial con saldo pendiente | [Máquinas de estado §4](spec/maquinas-de-estado.md#4-pedido-de-compra) |
 | Turno derivado de la hora del reporte | Turno cargado por el usuario | Decisión de cátedra 4 · `turnos.py` |
